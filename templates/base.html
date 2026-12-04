@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Otel Yönetim Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="/">Ana Sayfa</a>
+        <a href="/odalar">Odalar</a>
+        <a href="/kullanicilar">Kullanıcılar</a>
+        <a href="/musait-odalar">Müsait Odalar</a>
+        <a href="/rezervasyonlar">Rezervasyonlar</a>
+        <a href="/rapor">Rapor</a>
+        <a href="/hakkinda">Hakkında</a>
+        <a href="/giris">Giriş</a>
+    </nav>
+
+    <div class="icerik">
+        {% block icerik %}{% endblock %}
+    </div>
+</body>
+</html>
