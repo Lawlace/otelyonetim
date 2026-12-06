@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Şifremi Unuttum</h1>
+
+{% if hata %}
+<p style="color: red;"><strong>{{ hata }}</strong></p>
+{% endif %}
+
+{% if basari %}
+<p style="color: green;"><strong>{{ basari }}</strong></p>
+{% endif %}
+
+<form method="POST" action="/sifremi-unuttum">
+    <p>
+        <label>Kayıtlı E-posta Adresiniz:</label><br>
+        <input type="email" name="eposta" required>
+    </p>
+    <p>
+        <label>Yeni Şifreniz:</label><br>
+        <input type="password" name="yeni_sifre" required>
+    </p>
+    <button type="submit">Şifreyi Güncelle</button>
+</form>
+
+<p><a href="/giris">← Giriş Ekranına Dön</a></p>
+{% endblock %}

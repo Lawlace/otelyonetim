@@ -17,6 +17,7 @@
             <th>Ad Soyad</th>
             <th>E-posta</th>
             <th>Telefon</th>
+            <th>İşlem</th>
         </tr>
     </thead>
     <tbody>
@@ -26,6 +27,11 @@
             <td>{{ k.ad_soyad }}</td>
             <td>{{ k.eposta }}</td>
             <td>{{ k.telefon }}</td>
+            <td>
+                <form method="POST" action="/kullanici-sil/{{ k.id }}">
+                    <button type="submit">Sil</button>
+                </form>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
