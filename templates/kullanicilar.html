@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Kayıtlı Kullanıcılar</h1>
+
+<p>
+    <a href="/kullanici-ekle">+ Yeni kullanıcı Ekle</a>
+
+    <a href="/giris">Giriş Yap</a>
+</p>
+
+{% if kullanicilar %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+            <th>Telefon</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for k in kullanicilar %}
+        <tr>
+            <td>{{ k.id }}</td>
+            <td>{{ k.ad_soyad }}</td>
+            <td>{{ k.eposta }}</td>
+            <td>{{ k.telefon }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Henüz kayıtlı kullanıcı bulunamadı</p>
+{% endif %}
+{% endblock %}
