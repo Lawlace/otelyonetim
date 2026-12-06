@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect
+from flask import Blueprint, render_template, request, redirect, session
 from db import baglan
 
 
@@ -43,7 +43,27 @@ def kullanici_ekle():
         return redirect("/kullanicilar")
 
     return render_template("kullanici_ekle.html")
+@bp_kullanici.route("/giris",methods=["GET","POST"])
+def kullanici_giris():
+    if request.method == "POST":
+        eposta = request.form.get("eposta","").strip()
+        sifre = request.form.get("sifre","").strip()
 
+        if not eposta or not sifre:
+            return render_template("giris.html", hata="Lütfen e-posta ve şifre girin."), 400
+
+        baglanti = baglan()
+        kullanici = baglanti.execute("SELECT * FROM kullanicilar WHERE eposta = ? AND sifre=?",(eposta,sifre)).fetchone()
+        baglanti.close()
+
+        if kullanici is None:
+            return render_template("giris.html", hata="E-posta veya şifre hatalı."), 401
+
+        session["kullanici_id"] = kullanici["id"]
+        session["kullanici_ad"] = kullanici["ad_soyad"]
+        return render_template("giris.html", basari=f"Giriş başarılı! Hoş geldiniz, {kullanici['ad_soyad']}.")
+
+    return render_template("giris.html")
         
         
 
