@@ -1,0 +1,78 @@
+def test_kullanici_sayfalari_aciliyor(client):
+    assert client.get("/kullanicilar").status_code == 200
+    assert client.get("/kullanici-ekle").status_code == 200
+    assert client.get("/giris").status_code == 200
+    assert client.get("/sifremi-unuttum").status_code == 200
+
+
+def test_kullanici_kayit_ekleme_basarili(client):
+    yanit = client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "Faruk Esen",
+            "eposta": "faruk@ornek.com",
+            "telefon": "05551112233",
+            "sifre": "1234",
+        },
+        follow_redirects=True,
+    )
+    assert yanit.status_code == 200
+    html = yanit.get_data(as_text=True)
+    assert "Faruk Esen" in html
+    assert "faruk@ornek.com" in html
+
+
+def test_ayni_eposta_ile_kayit_engellenir(client):
+    veri = {
+        "ad_soyad": "Uğur Dogan",
+        "eposta": "ugur@dogan.com",
+        "telefon": "05552223344",
+        "sifre": "1234",
+    }
+    client.post("/kullanici-ekle", data=veri)
+
+    ikinci_yanit = client.post("/kullanici-ekle", data=veri)
+    assert ikinci_yanit.status_code == 400
+    assert "Bu e-posta adresi zaten kayıtlı" in ikinci_yanit.get_data(as_text=True)
+
+
+def test_sifremi_unuttum_sayfasi_sifreyi_gunceller(client):
+    client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "Mehmet Esen",
+            "eposta": "mehmet@ornek.com",
+            "telefon": "05553334455",
+            "sifre": "eski123",
+        },
+    )
+
+    guncelle_yanit = client.post(
+        "/sifremi-unuttum",
+        data={"eposta": "mehmet@ornek.com", "yeni_sifre": "yeni456"},
+    )
+    assert guncelle_yanit.status_code == 200
+    assert "Şifreniz başarıyla güncellendi" in guncelle_yanit.get_data(as_text=True)
+
+    eski_giris = client.post("/giris", data={"eposta": "mehmet@ornek.com", "sifre": "eski123"})
+    assert eski_giris.status_code == 401
+
+    yeni_giris = client.post("/giris", data={"eposta": "mehmet@ornek.com", "sifre": "yeni456"})
+    assert yeni_giris.status_code == 200
+    assert "Giriş başarılı" in yeni_giris.get_data(as_text=True)
+
+
+def test_kullanici_silme(client):
+    client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "Silinecek Kişi",
+            "eposta": "sil@ornek.com",
+            "telefon": "05554445566",
+            "sifre": "1234",
+        },
+    )
+
+    sil_yanit = client.post("/kullanici-sil/1", follow_redirects=True)
+    assert sil_yanit.status_code == 200
+    assert "sil@ornek.com" not in sil_yanit.get_data(as_text=True)
