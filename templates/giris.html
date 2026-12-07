@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Kullanıcı Girişi</h1>
+
+{% if hata %}
+<p style="color: red;"><strong>{{ hata }}</strong></p>
+{% endif %}
+
+{% if basari %}
+<p style="color: green;"><strong>{{ basari }}</strong></p>
+{% endif %}
+
+<form method="POST" action="/giris">
+    <p>
+        <label>E-posta:</label><br>
+        <input type="email" name="eposta" required>
+    </p>
+    <p>
+        <label>Şifre:</label><br>
+        <input type="password" name="sifre" required>
+    </p>
+    <button type="submit">Giriş Yap</button>
+</form>
+
+<p>
+    <a href="/sifremi-unuttum">Şifremi Unuttum</a> |
+    <a href="/kullanici-ekle">Yeni Kayıt Oluştur</a>
+</p>
+{% endblock %}
