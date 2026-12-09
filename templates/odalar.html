@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Odalar</h1>
+
+<p><a class="buton" href="/oda-ekle">+ Yeni Oda Ekle</a></p>
+
+{% if odalar %}
+<table>
+    <thead>
+        <tr>
+            <th>Oda No</th>
+            <th>Tip</th>
+            <th>Kapasite</th>
+            <th>Gecelik Fiyat</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for oda in odalar %}
+        <tr>
+            <td>{{ oda["oda_no"] }}</td>
+            <td>{{ oda["tip"] }}</td>
+            <td>{{ oda["kapasite"] }} Kişi</td>
+            <td>{{ "%.2f"|format(oda["gecelik_fiyat"]) }} TL</td>
+            <td>{{ oda["durum"] }}</td>
+            <td>
+                <a href="/oda-guncelle/{{ oda['id'] }}">Düzenle</a>
+                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
+                    <button type="submit">
+                        {% if oda["durum"] == "Müsait" %}Bakıma Al{% else %}Müsait Yap{% endif %}
+                    </button>
+                </form>
+                <form method="POST" action="/oda-sil/{{ oda['id'] }}" style="display:inline;">
+                    <button type="submit">Sil</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Henüz kayıtlı oda bulunmamaktadır.</div>
+{% endif %}
+{% endblock %}
