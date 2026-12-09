@@ -21,6 +21,11 @@ def ana_sayfa():
     return render_template("anasayfa.html")
 
 
+@app.get("/hakkinda")
+def hakkinda():
+    return render_template("hakkinda.html")
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
