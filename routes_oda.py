@@ -75,3 +75,55 @@ def oda_ekle():
         return redirect("/odalar")
 
     return render_template("oda_ekle.html")
+
+
+@bp_oda.route("/oda-guncelle/<int:oda_id>", methods=["GET", "POST"])
+def oda_guncelle(oda_id):
+    baglanti = baglan()
+    oda = baglanti.execute("SELECT * FROM odalar WHERE id = ?", (oda_id,)).fetchone()
+    if oda is None:
+        baglanti.close()
+        return "Oda bulunamadı.", 404
+
+    if request.method == "POST":
+        veri, hata = _oda_form_dogrula(request.form)
+        durum = request.form.get("durum", oda["durum"]).strip()
+        if not hata and durum not in ODA_DURUMLARI:
+            hata = "Geçersiz oda durumu seçildi."
+
+        if hata:
+            baglanti.close()
+            return render_template("oda_guncelle.html", oda=oda, hata=hata), 400
+
+        cakisan = baglanti.execute(
+            "SELECT id FROM odalar WHERE oda_no = ? AND id != ?",
+            (veri["oda_no"], oda_id),
+        ).fetchone()
+        if cakisan:
+            baglanti.close()
+            return (
+                render_template(
+                    "oda_guncelle.html",
+                    oda=oda,
+                    hata="Bu oda numarası başka bir odada kullanılıyor.",
+                ),
+                400,
+            )
+
+        baglanti.execute(
+            "UPDATE odalar SET oda_no = ?, tip = ?, kapasite = ?, gecelik_fiyat = ?, durum = ? WHERE id = ?",
+            (
+                veri["oda_no"],
+                veri["tip"],
+                veri["kapasite"],
+                veri["gecelik_fiyat"],
+                durum,
+                oda_id,
+            ),
+        )
+        baglanti.commit()
+        baglanti.close()
+        return redirect("/odalar")
+
+    baglanti.close()
+    return render_template("oda_guncelle.html", oda=oda)

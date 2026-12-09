@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Oda Güncelle (Oda {{ oda["oda_no"] }})</h1>
+
+{% if hata %}
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
+{% endif %}
+
+<form method="POST" action="/oda-guncelle/{{ oda['id'] }}">
+    <p>
+        <label>Oda No:</label><br>
+        <input type="text" name="oda_no" value="{{ oda['oda_no'] }}" required>
+    </p>
+    <p>
+        <label>Oda Tipi:</label><br>
+        <select name="tip" required>
+            <option value="Standart" {% if oda["tip"] == "Standart" %}selected{% endif %}>Standart</option>
+            <option value="Lüks" {% if oda["tip"] == "Lüks" %}selected{% endif %}>Lüks</option>
+            <option value="Suit" {% if oda["tip"] == "Suit" %}selected{% endif %}>Suit</option>
+        </select>
+    </p>
+    <p>
+        <label>Kapasite (Kişi):</label><br>
+        <input type="number" name="kapasite" value="{{ oda['kapasite'] }}" min="1" required>
+    </p>
+    <p>
+        <label>Gecelik Fiyat (TL):</label><br>
+        <input type="number" step="0.01" name="gecelik_fiyat" value="{{ oda['gecelik_fiyat'] }}" min="0.01" required>
+    </p>
+    <p>
+        <label>Durum:</label><br>
+        <select name="durum" required>
+            <option value="Müsait" {% if oda["durum"] == "Müsait" %}selected{% endif %}>Müsait</option>
+            <option value="Bakımda" {% if oda["durum"] == "Bakımda" %}selected{% endif %}>Bakımda</option>
+        </select>
+    </p>
+    <button type="submit">Değişiklikleri Kaydet</button>
+</form>
+
+<p><a href="/odalar">← Odalar Listesine Dön</a></p>
+{% endblock %}
