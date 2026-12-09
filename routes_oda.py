@@ -127,3 +127,24 @@ def oda_guncelle(oda_id):
 
     baglanti.close()
     return render_template("oda_guncelle.html", oda=oda)
+
+
+@bp_oda.post("/oda-durum/<int:oda_id>")
+def oda_durum_degistir(oda_id):
+    baglanti = baglan()
+    oda = baglanti.execute("SELECT durum FROM odalar WHERE id = ?", (oda_id,)).fetchone()
+    if oda is not None:
+        yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
+        baglanti.execute("UPDATE odalar SET durum = ? WHERE id = ?", (yeni_durum, oda_id))
+        baglanti.commit()
+    baglanti.close()
+    return redirect("/odalar")
+
+
+@bp_oda.post("/oda-sil/<int:oda_id>")
+def oda_sil(oda_id):
+    baglanti = baglan()
+    baglanti.execute("DELETE FROM odalar WHERE id = ?", (oda_id,))
+    baglanti.commit()
+    baglanti.close()
+    return redirect("/odalar")
