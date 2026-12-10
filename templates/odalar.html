@@ -32,6 +32,12 @@
                         {% if oda["durum"] == "Müsait" %}Bakıma Al{% else %}Müsait Yap{% endif %}
                     </button>
                 </form>
+                {% if oda["durum"] != "Dolu" %}
+                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
+                    <input type="hidden" name="durum" value="Dolu">
+                    <button type="submit">Dolu Yap</button>
+                </form>
+                {% endif %}
                 <form method="POST" action="/oda-sil/{{ oda['id'] }}" style="display:inline;">
                     <button type="submit">Sil</button>
                 </form>

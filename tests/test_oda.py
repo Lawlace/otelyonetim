@@ -80,6 +80,20 @@ def test_oda_guncelleme_sayfasi_ve_bakima_alma(client):
     assert bakim.status_code == 200
     assert "Bakımda" in bakim.get_data(as_text=True)
 
+    dolu = client.post(
+        "/oda-guncelle/1",
+        data={
+            "oda_no": "201",
+            "tip": "Lüks",
+            "kapasite": "3",
+            "gecelik_fiyat": "2200",
+            "durum": "Dolu",
+        },
+        follow_redirects=True,
+    )
+    assert dolu.status_code == 200
+    assert "Dolu" in dolu.get_data(as_text=True)
+
 
 def test_oda_silme(client):
     client.post(

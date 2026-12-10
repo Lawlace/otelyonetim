@@ -7,7 +7,7 @@ bp_oda = Blueprint("oda", __name__)
 
 
 ODA_TIPLERI = ("Standart", "Lüks", "Suit")
-ODA_DURUMLARI = ("Müsait", "Bakımda")
+ODA_DURUMLARI = ("Müsait", "Dolu", "Bakımda")
 
 
 def _oda_form_dogrula(form):
@@ -134,7 +134,11 @@ def oda_durum_degistir(oda_id):
     baglanti = baglan()
     oda = baglanti.execute("SELECT durum FROM odalar WHERE id = ?", (oda_id,)).fetchone()
     if oda is not None:
-        yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
+        secilen_durum = request.form.get("durum", "").strip()
+        if secilen_durum in ODA_DURUMLARI:
+            yeni_durum = secilen_durum
+        else:
+            yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
         baglanti.execute("UPDATE odalar SET durum = ? WHERE id = ?", (yeni_durum, oda_id))
         baglanti.commit()
     baglanti.close()

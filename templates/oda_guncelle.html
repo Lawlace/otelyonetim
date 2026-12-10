@@ -32,6 +32,7 @@
         <label>Durum:</label><br>
         <select name="durum" required>
             <option value="Müsait" {% if oda["durum"] == "Müsait" %}selected{% endif %}>Müsait</option>
+            <option value="Dolu" {% if oda["durum"] == "Dolu" %}selected{% endif %}>Dolu</option>
             <option value="Bakımda" {% if oda["durum"] == "Bakımda" %}selected{% endif %}>Bakımda</option>
         </select>
     </p>
