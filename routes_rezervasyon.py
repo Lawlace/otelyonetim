@@ -31,3 +31,137 @@ def rezervasyon_listesi():
     ).fetchall()
     baglanti.close()
     return render_template("rezervasyonlar.html", rezervasyonlar=rezervasyonlar)
+
+
+def _form_seceneklerini_getir(baglanti):
+    kullanicilar = baglanti.execute(
+        "SELECT id, ad_soyad, eposta FROM kullanicilar ORDER BY ad_soyad"
+    ).fetchall()
+    odalar = baglanti.execute(
+        "SELECT id, oda_no, tip, kapasite, gecelik_fiyat, durum FROM odalar ORDER BY oda_no"
+    ).fetchall()
+    return kullanicilar, odalar
+
+
+def _hata_yaniti(baglanti, kullanicilar, odalar, mesaj):
+    baglanti.close()
+    return (
+        render_template(
+            "rezervasyon_ekle.html",
+            kullanicilar=kullanicilar,
+            odalar=odalar,
+            hata=mesaj,
+        ),
+        400,
+    )
+
+
+@bp_rezervasyon.route("/rezervasyon-ekle", methods=["GET", "POST"])
+def rezervasyon_ekle():
+    baglanti = baglan()
+    kullanicilar, odalar = _form_seceneklerini_getir(baglanti)
+
+    if request.method == "POST":
+        kullanici_id_str = request.form.get("kullanici_id", "").strip()
+        oda_id_str = request.form.get("oda_id", "").strip()
+        giris_str = request.form.get("giris_tarihi", "").strip()
+        cikis_str = request.form.get("cikis_tarihi", "").strip()
+        kisi_str = request.form.get("kisi_sayisi", "").strip()
+
+        if (
+            not kullanici_id_str
+            or not oda_id_str
+            or not giris_str
+            or not cikis_str
+            or not kisi_str
+        ):
+            return _hata_yaniti(
+                baglanti, kullanicilar, odalar, "Lütfen tüm alanları doldurun."
+            )
+
+        try:
+            kullanici_id = int(kullanici_id_str)
+            oda_id = int(oda_id_str)
+            kisi_sayisi = int(kisi_str)
+            giris_tarihi = datetime.strptime(giris_str, "%Y-%m-%d").date()
+            cikis_tarihi = datetime.strptime(cikis_str, "%Y-%m-%d").date()
+        except ValueError:
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Geçersiz tarih veya sayısal değer girdiniz.",
+            )
+
+        gece_sayisi = (cikis_tarihi - giris_tarihi).days
+        if gece_sayisi <= 0:
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Çıkış tarihi giriş tarihinden sonraki bir gün olmalıdır.",
+            )
+
+        if kisi_sayisi <= 0:
+            return _hata_yaniti(
+                baglanti, kullanicilar, odalar, "Kişi sayısı en az 1 olmalıdır."
+            )
+
+        kullanici = baglanti.execute(
+            "SELECT id FROM kullanicilar WHERE id = ?", (kullanici_id,)
+        ).fetchone()
+        oda = baglanti.execute(
+            "SELECT * FROM odalar WHERE id = ?", (oda_id,)
+        ).fetchone()
+
+        if kullanici is None or oda is None:
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Seçilen misafir veya oda bulunamadı.",
+            )
+
+        if oda["durum"] == "Bakımda":
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Bakımda olan odaya rezervasyon oluşturulamaz.",
+            )
+
+        if kisi_sayisi > oda["kapasite"]:
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                f"Kişi sayısı oda kapasitesini ({oda['kapasite']} kişi) aşamaz.",
+            )
+
+        toplam_fiyat = gece_sayisi * oda["gecelik_fiyat"]
+        if gece_sayisi >= 7:
+            toplam_fiyat = round(toplam_fiyat * 0.9, 2)
+
+        baglanti.execute(
+            """
+            INSERT INTO rezervasyonlar
+                (kullanici_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, toplam_fiyat, durum)
+            VALUES (?, ?, ?, ?, ?, ?, 'Onaylandı')
+            """,
+            (
+                kullanici_id,
+                oda_id,
+                giris_str,
+                cikis_str,
+                kisi_sayisi,
+                toplam_fiyat,
+            ),
+        )
+        baglanti.commit()
+        baglanti.close()
+        return redirect("/rezervasyonlar")
+
+    baglanti.close()
+    return render_template(
+        "rezervasyon_ekle.html", kullanicilar=kullanicilar, odalar=odalar
+    )
