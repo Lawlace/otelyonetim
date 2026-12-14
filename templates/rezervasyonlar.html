@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Rezervasyonlar</h1>
+
+<p><a class="buton" href="/rezervasyon-ekle">+ Yeni Rezervasyon Oluştur</a></p>
+
+{% if rezervasyonlar %}
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Misafir</th>
+            <th>Oda</th>
+            <th>Giriş Tarihi</th>
+            <th>Çıkış Tarihi</th>
+            <th>Kişi</th>
+            <th>Toplam Fiyat</th>
+            <th>Durum</th>
+            <th>Detay</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rezervasyonlar %}
+        <tr>
+            <td>{{ r["id"] }}</td>
+            <td>{{ r["misafir_ad"] }}</td>
+            <td>{{ r["oda_no"] }} ({{ r["oda_tip"] }})</td>
+            <td>{{ r["giris_tarihi"] }}</td>
+            <td>{{ r["cikis_tarihi"] }}</td>
+            <td>{{ r["kisi_sayisi"] }}</td>
+            <td>{{ "%.2f"|format(r["toplam_fiyat"]) }} TL</td>
+            <td>{{ r["durum"] }}</td>
+            <td><a href="/rezervasyon/{{ r['id'] }}">Detay</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Henüz kayıtlı rezervasyon bulunmamaktadır.</div>
+{% endif %}
+{% endblock %}
