@@ -183,3 +183,53 @@ def rezervasyon_ekle():
     return render_template(
         "rezervasyon_ekle.html", kullanicilar=kullanicilar, odalar=odalar
     )
+
+
+@bp_rezervasyon.get("/rezervasyon/<int:rez_id>")
+def rezervasyon_detay(rez_id):
+    baglanti = baglan()
+    rezervasyon = baglanti.execute(
+        """
+        SELECT
+            r.*,
+            k.ad_soyad AS misafir_ad,
+            k.eposta AS misafir_eposta,
+            k.telefon AS misafir_telefon,
+            o.oda_no,
+            o.tip AS oda_tip,
+            o.kapasite AS oda_kapasite,
+            o.gecelik_fiyat
+        FROM rezervasyonlar r
+        JOIN kullanicilar k ON r.kullanici_id = k.id
+        JOIN odalar o ON r.oda_id = o.id
+        WHERE r.id = ?
+        """,
+        (rez_id,),
+    ).fetchone()
+    baglanti.close()
+
+    if rezervasyon is None:
+        return "Rezervasyon bulunamadı.", 404
+
+    return render_template("rezervasyon_detay.html", r=rezervasyon)
+
+
+def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
+    baglanti = baglan()
+    baglanti.execute(
+        "UPDATE rezervasyonlar SET durum = ? WHERE id = ?",
+        (yeni_durum, rez_id),
+    )
+    baglanti.commit()
+    baglanti.close()
+    return redirect(f"/rezervasyon/{rez_id}")
+
+
+@bp_rezervasyon.post("/rezervasyon-giris/<int:rez_id>")
+def rezervasyon_giris(rez_id):
+    return _rezervasyon_durum_guncelle(rez_id, "Giriş Yapıldı")
+
+
+@bp_rezervasyon.post("/rezervasyon-iptal/<int:rez_id>")
+def rezervasyon_iptal(rez_id):
+    return _rezervasyon_durum_guncelle(rez_id, "İptal Edildi")
