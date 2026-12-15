@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Yeni Rezervasyon Oluştur</h1>
+
+{% if hata %}
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
+{% endif %}
+
+<form method="POST" action="/rezervasyon-ekle">
+    <p>
+        <label>Misafir:</label><br>
+        <select name="kullanici_id" required>
+            {% for k in kullanicilar %}
+            <option value="{{ k['id'] }}">{{ k["ad_soyad"] }} ({{ k["eposta"] }})</option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>
+        <label>Oda:</label><br>
+        <select name="oda_id" required>
+            {% for o in odalar %}
+            <option value="{{ o['id'] }}">
+                Oda {{ o["oda_no"] }} — {{ o["tip"] }} ({{ o["kapasite"] }} Kişi, {{ "%.2f"|format(o["gecelik_fiyat"]) }} TL/gece) [{{ o["durum"] }}]
+            </option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>
+        <label>Giriş Tarihi:</label><br>
+        <input type="date" name="giris_tarihi" required>
+    </p>
+    <p>
+        <label>Çıkış Tarihi:</label><br>
+        <input type="date" name="cikis_tarihi" required>
+    </p>
+    <p>
+        <label>Kişi Sayısı:</label><br>
+        <input type="number" name="kisi_sayisi" min="1" required>
+    </p>
+    <button type="submit">Rezervasyon Oluştur</button>
+</form>
+
+<p><a href="/rezervasyonlar">← Rezervasyon Listesine Dön</a></p>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Rezervasyon Detayı (#{{ r["id"] }})</h1>
+
+<table>
+    <tbody>
+        <tr>
+            <th>Durum</th>
+            <td><strong>{{ r["durum"] }}</strong></td>
+        </tr>
+        <tr>
+            <th>Misafir</th>
+            <td>{{ r["misafir_ad"] }} ({{ r["misafir_eposta"] }} — {{ r["misafir_telefon"] }})</td>
+        </tr>
+        <tr>
+            <th>Oda</th>
+            <td>Oda {{ r["oda_no"] }} — {{ r["oda_tip"] }} ({{ r["oda_kapasite"] }} Kişi)</td>
+        </tr>
+        <tr>
+            <th>Giriş Tarihi</th>
+            <td>{{ r["giris_tarihi"] }}</td>
+        </tr>
+        <tr>
+            <th>Çıkış Tarihi</th>
+            <td>{{ r["cikis_tarihi"] }}</td>
+        </tr>
+        <tr>
+            <th>Kişi Sayısı</th>
+            <td>{{ r["kisi_sayisi"] }}</td>
+        </tr>
+        <tr>
+            <th>Toplam Fiyat</th>
+            <td>{{ "%.2f"|format(r["toplam_fiyat"]) }} TL</td>
+        </tr>
+    </tbody>
+</table>
+
+{% if r["durum"] != "İptal Edildi" %}
+<div style="margin-top: 12px;">
+    {% if r["durum"] == "Onaylandı" %}
+    <form method="POST" action="/rezervasyon-giris/{{ r['id'] }}" style="display:inline;">
+        <button type="submit">Check-in (Giriş Yapıldı)</button>
+    </form>
+    {% endif %}
+    <form method="POST" action="/rezervasyon-iptal/{{ r['id'] }}" style="display:inline;">
+        <button type="submit">Rezervasyonu İptal Et</button>
+    </form>
+</div>
+{% endif %}
+
+<p><a href="/rezervasyonlar">← Rezervasyon Listesine Dön</a></p>
+{% endblock %}
