@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Yeni Oda Ekle</h1>
+
+{% if hata %}
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
+{% endif %}
+
+<form method="POST" action="/oda-ekle">
+    <p>
+        <label>Oda No:</label><br>
+        <input type="text" name="oda_no" required placeholder="Örn: 101">
+    </p>
+    <p>
+        <label>Oda Tipi:</label><br>
+        <select name="tip" required>
+            <option value="Standart">Standart</option>
+            <option value="Lüks">Lüks</option>
+            <option value="Suit">Suit</option>
+        </select>
+    </p>
+    <p>
+        <label>Kapasite (Kişi):</label><br>
+        <input type="number" name="kapasite" min="1" required>
+    </p>
+    <p>
+        <label>Gecelik Fiyat (TL):</label><br>
+        <input type="number" step="0.01" name="gecelik_fiyat" min="0.01" required>
+    </p>
+    <button type="submit">Odayı Kaydet</button>
+</form>
+
+<p><a href="/odalar">← Odalar Listesine Dön</a></p>
+{% endblock %}
