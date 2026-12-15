@@ -138,6 +138,24 @@ def rezervasyon_ekle():
                 f"Kişi sayısı oda kapasitesini ({oda['kapasite']} kişi) aşamaz.",
             )
 
+        cakisan = baglanti.execute(
+            """
+            SELECT id FROM rezervasyonlar
+            WHERE oda_id = ?
+              AND durum != 'İptal Edildi'
+              AND giris_tarihi < ?
+              AND cikis_tarihi > ?
+            """,
+            (oda_id, cikis_str, giris_str),
+        ).fetchone()
+        if cakisan:
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Seçilen tarih aralığında bu oda zaten rezerve edilmiş.",
+            )
+
         toplam_fiyat = gece_sayisi * oda["gecelik_fiyat"]
         if gece_sayisi >= 7:
             toplam_fiyat = round(toplam_fiyat * 0.9, 2)
