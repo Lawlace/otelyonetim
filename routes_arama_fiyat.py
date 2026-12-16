@@ -15,10 +15,17 @@ def konaklama_hesapla(giris_str, cikis_str, gecelik_fiyat):
     if gecelik_fiyat <= 0:
         raise ValueError("Gecelik fiyat sıfırdan büyük olmalıdır.")
 
-    toplam_fiyat = round(gece_sayisi * gecelik_fiyat, 2)
+    toplam_fiyat = gece_sayisi * gecelik_fiyat
+    indirim_uygulandi = False
+
+    if gece_sayisi >= 7:
+        toplam_fiyat = toplam_fiyat * 0.90
+        indirim_uygulandi = True
+
+    toplam_fiyat = round(toplam_fiyat, 2)
 
     return {
         "gece_sayisi": gece_sayisi,
         "toplam_fiyat": toplam_fiyat,
-        "indirim_uygulandi": False,
+        "indirim_uygulandi": indirim_uygulandi,
     }
