@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Müsait Oda Ara ve Fiyat Hesapla</h1>
+
+{% if hata %}
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
+{% endif %}
+
+<form method="GET" action="/musait-odalar">
+    <p>
+        <label>Giriş Tarihi:</label><br>
+        <input type="date" name="giris_tarihi" value="{{ filtre.giris_tarihi }}">
+    </p>
+    <p>
+        <label>Çıkış Tarihi:</label><br>
+        <input type="date" name="cikis_tarihi" value="{{ filtre.cikis_tarihi }}">
+    </p>
+    <p>
+        <label>Kişi Sayısı:</label><br>
+        <input type="number" name="kisi_sayisi" min="1" value="{{ filtre.kisi_sayisi }}">
+    </p>
+    <button type="submit">Müsait Odaları Sorgula</button>
+</form>
+
+{% if arama_yapildi %}
+    <div class="uyari uyari-bilgi">
+        <strong>{{ filtre.giris_tarihi }}</strong> &mdash; <strong>{{ filtre.cikis_tarihi }}</strong> tarihleri arasında en az <strong>{{ filtre.kisi_sayisi }} kişilik</strong> müsait odalar listeleniyor. <em>(7 gece ve üzeri konaklamalarda %10 indirim otomatik uygulanır.)</em>
+    </div>
+{% endif %}
+
+{% if odalar %}
+<table>
+    <thead>
+        <tr>
+            <th>Oda No</th>
+            <th>Tip</th>
+            <th>Kapasite</th>
+            <th>Gecelik Fiyat</th>
+            {% if arama_yapildi %}
+            <th>Gece Sayısı</th>
+            <th>İndirim Durumu</th>
+            <th>Toplam Tutar</th>
+            {% endif %}
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for oda in odalar %}
+        <tr>
+            <td>{{ oda.oda_no }}</td>
+            <td>{{ oda.tip }}</td>
+            <td>{{ oda.kapasite }} Kişi</td>
+            <td>{{ "%.2f"|format(oda.gecelik_fiyat) }} TL</td>
+            {% if arama_yapildi %}
+            <td>{{ oda.gece_sayisi }} Gece</td>
+            <td>
+                {% if oda.indirim_uygulandi %}
+                    %10 Uzun Konaklama İndirimi
+                {% else %}
+                    Standart Tarife
+                {% endif %}
+            </td>
+            <td><strong>{{ "%.2f"|format(oda.toplam_fiyat) }} TL</strong></td>
+            {% endif %}
+            <td><a class="buton" href="/rezervasyon-ekle">Rezervasyon Yap</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Seçilen kriterlere uygun müsait oda bulunamadı.</div>
+{% endif %}
+{% endblock %}
