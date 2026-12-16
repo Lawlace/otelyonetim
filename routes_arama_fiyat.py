@@ -153,3 +153,65 @@ def musait_odalar():
         filtre=filtre,
         arama_yapildi=False,
     )
+
+
+@bp_arama_fiyat.get("/rapor")
+def otel_raporu():
+    baglanti = baglan()
+
+    toplam_oda = baglanti.execute("SELECT COUNT(*) FROM odalar").fetchone()[0]
+    musait_oda = baglanti.execute(
+        "SELECT COUNT(*) FROM odalar WHERE durum = 'Müsait'"
+    ).fetchone()[0]
+    dolu_oda = baglanti.execute(
+        "SELECT COUNT(*) FROM odalar WHERE durum = 'Dolu'"
+    ).fetchone()[0]
+    bakimdaki_oda = baglanti.execute(
+        "SELECT COUNT(*) FROM odalar WHERE durum = 'Bakımda'"
+    ).fetchone()[0]
+
+    kayitli_misafir = baglanti.execute("SELECT COUNT(*) FROM kullanicilar").fetchone()[0]
+
+    aktif_rezervasyon = baglanti.execute(
+        "SELECT COUNT(*) FROM rezervasyonlar WHERE durum != 'İptal Edildi'"
+    ).fetchone()[0]
+    iptal_rezervasyon = baglanti.execute(
+        "SELECT COUNT(*) FROM rezervasyonlar WHERE durum = 'İptal Edildi'"
+    ).fetchone()[0]
+
+    toplam_gelir_ham = baglanti.execute(
+        "SELECT COALESCE(SUM(toplam_fiyat), 0) FROM rezervasyonlar WHERE durum != 'İptal Edildi'"
+    ).fetchone()[0]
+    toplam_gelir = round(float(toplam_gelir_ham), 2)
+
+    tip_dagilimi_db = baglanti.execute(
+        """
+        SELECT tip, COUNT(*) AS adet, ROUND(AVG(gecelik_fiyat), 2) AS ortalama_fiyat
+        FROM odalar
+        GROUP BY tip
+        ORDER BY tip
+        """
+    ).fetchall()
+    baglanti.close()
+
+    if toplam_oda > 0:
+        kullanilamaz_veya_dolu = toplam_oda - musait_oda
+        doluluk_orani = round((kullanilamaz_veya_dolu / toplam_oda) * 100, 1)
+    else:
+        doluluk_orani = 0.0
+
+    rapor = {
+        "toplam_oda": toplam_oda,
+        "musait_oda": musait_oda,
+        "dolu_oda": dolu_oda,
+        "bakimdaki_oda": bakimdaki_oda,
+        "doluluk_orani": doluluk_orani,
+        "kayitli_misafir": kayitli_misafir,
+        "aktif_rezervasyon": aktif_rezervasyon,
+        "iptal_rezervasyon": iptal_rezervasyon,
+        "toplam_gelir": toplam_gelir,
+    }
+    tip_dagilimi = [dict(satir) for satir in tip_dagilimi_db]
+
+    return render_template("rapor.html", rapor=rapor, tip_dagilimi=tip_dagilimi)
+

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Otel Doluluk ve Gelir Raporu</h1>
+
+<p>Oteldeki güncel oda durumları, aktif rezervasyon sayıları ve beklenen konaklama geliri aşağıda özetlenmiştir.</p>
+
+<h2>Genel Durum Özeti</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Gösterge</th>
+            <th>Değer</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Toplam Oda Sayısı</td>
+            <td>{{ rapor.toplam_oda }}</td>
+        </tr>
+        <tr>
+            <td>Müsait Oda Sayısı</td>
+            <td>{{ rapor.musait_oda }}</td>
+        </tr>
+        <tr>
+            <td>Dolu Oda Sayısı</td>
+            <td>{{ rapor.dolu_oda }}</td>
+        </tr>
+        <tr>
+            <td>Bakımdaki Oda Sayısı</td>
+            <td>{{ rapor.bakimdaki_oda }}</td>
+        </tr>
+        <tr>
+            <td>Oda Kullanım / Doluluk Oranı</td>
+            <td>%{{ "%.1f"|format(rapor.doluluk_orani) }}</td>
+        </tr>
+        <tr>
+            <td>Kayıtlı Misafir Sayısı</td>
+            <td>{{ rapor.kayitli_misafir }}</td>
+        </tr>
+        <tr>
+            <td>Aktif Rezervasyon Sayısı</td>
+            <td>{{ rapor.aktif_rezervasyon }}</td>
+        </tr>
+        <tr>
+            <td>İptal Edilen Rezervasyon Sayısı</td>
+            <td>{{ rapor.iptal_rezervasyon }}</td>
+        </tr>
+        <tr>
+            <td><strong>Toplam Beklenen Gelir (Aktif Rezervasyonlar)</strong></td>
+            <td><strong>{{ "%.2f"|format(rapor.toplam_gelir) }} TL</strong></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Oda Tiplerine Göre Dağılım</h2>
+{% if tip_dagilimi %}
+<table>
+    <thead>
+        <tr>
+            <th>Oda Tipi</th>
+            <th>Oda Adedi</th>
+            <th>Ortalama Gecelik Fiyat</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for satir in tip_dagilimi %}
+        <tr>
+            <td>{{ satir.tip }}</td>
+            <td>{{ satir.adet }}</td>
+            <td>{{ "%.2f"|format(satir.ortalama_fiyat) }} TL</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Henüz kayıtlı oda bulunmadığı için oda tipi dağılımı hesaplanmadı.</div>
+{% endif %}
+
+<p>
+    <a class="buton" href="/musait-odalar">Müsait Oda Ara</a>
+    <a class="buton" href="/rezervasyonlar">Rezervasyonlara Git</a>
+</p>
+{% endblock %}
