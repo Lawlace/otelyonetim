@@ -1,0 +1,129 @@
+import pytest
+from routes_arama_fiyat import konaklama_hesapla
+
+
+def test_standart_konaklama_fiyat_hesabi():
+    sonuc = konaklama_hesapla("2026-12-20", "2026-12-24", 1500.0)
+    assert sonuc["gece_sayisi"] == 4
+    assert sonuc["toplam_fiyat"] == 6000.0
+    assert sonuc["indirim_uygulandi"] is False
+
+
+def test_sinir_deger_6_gece_indirimsiz_7_gece_indirimli():
+    # Sinir Deger Analizi: 6 gece -> indirimsiz, 7 gece -> %10 indirimli
+    alti_gece = konaklama_hesapla("2026-12-10", "2026-12-16", 1000.0)
+    assert alti_gece["gece_sayisi"] == 6
+    assert alti_gece["indirim_uygulandi"] is False
+    assert alti_gece["toplam_fiyat"] == 6000.0
+
+    yedi_gece = konaklama_hesapla("2026-12-10", "2026-12-17", 1000.0)
+    assert yedi_gece["gece_sayisi"] == 7
+    assert yedi_gece["indirim_uygulandi"] is True
+    assert yedi_gece["toplam_fiyat"] == 6300.0
+
+
+def test_cikis_tarihi_giris_tarihinden_kucuk_esit_hatasi(client):
+    with pytest.raises(ValueError):
+        konaklama_hesapla("2026-12-20", "2026-12-20", 1000.0)
+
+    with pytest.raises(ValueError):
+        konaklama_hesapla("2026-12-22", "2026-12-20", 1000.0)
+
+    with pytest.raises(ValueError):
+        konaklama_hesapla("2026-12-20", "2026-12-22", 0)
+
+    yanit = client.get(
+        "/musait-odalar?giris_tarihi=2026-12-22&cikis_tarihi=2026-12-20&kisi_sayisi=2"
+    )
+    assert yanit.status_code == 400
+    assert "Çıkış tarihi giriş tarihinden sonra olmalıdır" in yanit.get_data(as_text=True)
+
+
+def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
+    client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "Test Misafir",
+            "eposta": "test@otel.com",
+            "telefon": "05550001122",
+            "sifre": "1234",
+        },
+    )
+
+    # Oda 1 (101): Rezerve edilecek
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "101", "tip": "Standart", "kapasite": "2", "gecelik_fiyat": "1000"},
+    )
+    # Oda 2 (102): Bakima alinacak
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "102", "tip": "Lüks", "kapasite": "2", "gecelik_fiyat": "2000"},
+    )
+    # Oda 3 (103): Musait kalacak
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "103", "tip": "Suit", "kapasite": "4", "gecelik_fiyat": "3000"},
+    )
+
+    client.post("/oda-durum/2")
+    client.post(
+        "/rezervasyon-ekle",
+        data={
+            "kullanici_id": "1",
+            "oda_id": "1",
+            "giris_tarihi": "2026-12-20",
+            "cikis_tarihi": "2026-12-23",
+            "kisi_sayisi": "2",
+        },
+    )
+
+    yanit = client.get(
+        "/musait-odalar?giris_tarihi=2026-12-20&cikis_tarihi=2026-12-23&kisi_sayisi=2"
+    )
+    assert yanit.status_code == 200
+    html = yanit.get_data(as_text=True)
+
+    assert "<td>103</td>" in html
+    assert "9000.00 TL" in html
+    assert "<td>101</td>" not in html
+    assert "<td>102</td>" not in html
+
+
+def test_rapor_sayfasi_acilir_ve_dogru_hesaplar(client):
+    client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "Rapor Misafir",
+            "eposta": "rapor@otel.com",
+            "telefon": "05559998877",
+            "sifre": "1234",
+        },
+    )
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "201", "tip": "Standart", "kapasite": "2", "gecelik_fiyat": "1000"},
+    )
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "202", "tip": "Lüks", "kapasite": "3", "gecelik_fiyat": "2000"},
+    )
+    client.post("/oda-durum/2")
+
+    client.post(
+        "/rezervasyon-ekle",
+        data={
+            "kullanici_id": "1",
+            "oda_id": "1",
+            "giris_tarihi": "2026-12-20",
+            "cikis_tarihi": "2026-12-23",
+            "kisi_sayisi": "2",
+        },
+    )
+
+    yanit = client.get("/rapor")
+    assert yanit.status_code == 200
+    html = yanit.get_data(as_text=True)
+    assert "Otel Doluluk ve Gelir Raporu" in html
+    assert "3000.00 TL" in html
+    assert "%50.0" in html
