@@ -10,8 +10,12 @@
             <td><strong>{{ r["durum"] }}</strong></td>
         </tr>
         <tr>
-            <th>Misafir</th>
+            <th>Rezervasyonu Yapan</th>
             <td>{{ r["misafir_ad"] }} ({{ r["misafir_eposta"] }} — {{ r["misafir_telefon"] }})</td>
+        </tr>
+        <tr>
+            <th>Oda İletişim Telefonu</th>
+            <td>{{ r["telefon"] or "-" }}</td>
         </tr>
         <tr>
             <th>Oda</th>
@@ -35,6 +39,32 @@
         </tr>
     </tbody>
 </table>
+
+<h2>Konaklayacak Misafirler</h2>
+{% if misafirler %}
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>TC Kimlik No</th>
+            <th>Ad</th>
+            <th>Soyad</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in misafirler %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ m["tc_no"] }}</td>
+            <td>{{ m["ad"] }}</td>
+            <td>{{ m["soyad"] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Bu rezervasyon için kayıtlı misafir detayı bulunmamaktadır.</div>
+{% endif %}
 
 {% if r["durum"] != "İptal Edildi" %}
 <div style="margin-top: 12px;">

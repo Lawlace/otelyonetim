@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect
 from db import baglan
@@ -6,9 +7,65 @@ from db import baglan
 bp_rezervasyon = Blueprint("rezervasyon", __name__)
 
 
+def _rezervasyon_semasi_hazirla(baglanti):
+    """Rezervasyon telefonu ve misafir detay tablosunun varlığını garanti eder."""
+    sutunlar = [
+        satir["name"]
+        for satir in baglanti.execute("PRAGMA table_info(rezervasyonlar)").fetchall()
+    ]
+    if "telefon" not in sutunlar:
+        baglanti.execute(
+            "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
+        )
+    baglanti.execute(
+        """
+        CREATE TABLE IF NOT EXISTS rezervasyon_misafirleri (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            rezervasyon_id INTEGER NOT NULL,
+            tc_no TEXT NOT NULL,
+            ad TEXT NOT NULL,
+            soyad TEXT NOT NULL
+        )
+        """
+    )
+    baglanti.commit()
+
+
+def _telefon_dogrula(telefon_raw):
+    temiz = re.sub(r"[\s\-\(\)]", "", telefon_raw.strip())
+    if not temiz.isdigit() or len(temiz) not in (10, 11):
+        return None, "İletişim telefonu sadece rakamlardan oluşmalı ve 10-11 hane olmalıdır."
+    return temiz, None
+
+
+def _misafirleri_dogrula(form, kisi_sayisi):
+    tc_list = form.getlist("tc_no")
+    ad_list = form.getlist("ad")
+    soyad_list = form.getlist("soyad")
+
+    if len(tc_list) != kisi_sayisi or len(ad_list) != kisi_sayisi or len(soyad_list) != kisi_sayisi:
+        return None, f"{kisi_sayisi} misafir için tüm kimlik ve ad-soyad alanları doldurulmalıdır."
+
+    misafirler = []
+    for i in range(kisi_sayisi):
+        tc = tc_list[i].strip()
+        ad = " ".join(ad_list[i].split())
+        soyad = " ".join(soyad_list[i].split())
+
+        if len(tc) != 11 or not tc.isdigit() or tc.startswith("0"):
+            return None, f"{i + 1}. misafirin TC Kimlik Numarası 11 haneli rakam olmalı ve 0 ile başlamamalıdır."
+        if len(ad) < 2 or len(soyad) < 2:
+            return None, f"{i + 1}. misafirin ad ve soyadı en az 2 karakter olmalıdır."
+
+        misafirler.append((tc, ad, soyad))
+
+    return misafirler, None
+
+
 @bp_rezervasyon.get("/rezervasyonlar")
 def rezervasyon_listesi():
     baglanti = baglan()
+    _rezervasyon_semasi_hazirla(baglanti)
     rezervasyonlar = baglanti.execute(
         """
         SELECT
@@ -17,6 +74,7 @@ def rezervasyon_listesi():
             r.cikis_tarihi,
             r.kisi_sayisi,
             r.toplam_fiyat,
+            r.telefon,
             r.durum,
             k.ad_soyad AS misafir_ad,
             k.eposta AS misafir_eposta,
@@ -58,6 +116,7 @@ def _hata_yaniti(baglanti, kullanicilar, odalar, mesaj):
 @bp_rezervasyon.route("/rezervasyon-ekle", methods=["GET", "POST"])
 def rezervasyon_ekle():
     baglanti = baglan()
+    _rezervasyon_semasi_hazirla(baglanti)
     kullanicilar, odalar = _form_seceneklerini_getir(baglanti)
 
     if request.method == "POST":
@@ -66,6 +125,7 @@ def rezervasyon_ekle():
         giris_str = request.form.get("giris_tarihi", "").strip()
         cikis_str = request.form.get("cikis_tarihi", "").strip()
         kisi_str = request.form.get("kisi_sayisi", "").strip()
+        telefon_raw = request.form.get("telefon", "")
 
         if (
             not kullanici_id_str
@@ -73,10 +133,15 @@ def rezervasyon_ekle():
             or not giris_str
             or not cikis_str
             or not kisi_str
+            or not telefon_raw.strip()
         ):
             return _hata_yaniti(
                 baglanti, kullanicilar, odalar, "Lütfen tüm alanları doldurun."
             )
+
+        telefon, tel_hata = _telefon_dogrula(telefon_raw)
+        if tel_hata:
+            return _hata_yaniti(baglanti, kullanicilar, odalar, tel_hata)
 
         try:
             kullanici_id = int(kullanici_id_str)
@@ -137,6 +202,10 @@ def rezervasyon_ekle():
                 f"Kişi sayısı oda kapasitesini ({oda['kapasite']} kişi) aşamaz.",
             )
 
+        misafirler, misafir_hata = _misafirleri_dogrula(request.form, kisi_sayisi)
+        if misafir_hata:
+            return _hata_yaniti(baglanti, kullanicilar, odalar, misafir_hata)
+
         cakisan = baglanti.execute(
             """
             SELECT id FROM rezervasyonlar
@@ -159,11 +228,11 @@ def rezervasyon_ekle():
         if gece_sayisi >= 7:
             toplam_fiyat = round(toplam_fiyat * 0.9, 2)
 
-        baglanti.execute(
+        imlec = baglanti.execute(
             """
             INSERT INTO rezervasyonlar
-                (kullanici_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, toplam_fiyat, durum)
-            VALUES (?, ?, ?, ?, ?, ?, 'Onaylandı')
+                (kullanici_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, toplam_fiyat, telefon, durum)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'Onaylandı')
             """,
             (
                 kullanici_id,
@@ -172,8 +241,19 @@ def rezervasyon_ekle():
                 cikis_str,
                 kisi_sayisi,
                 toplam_fiyat,
+                telefon,
             ),
         )
+        rez_id = imlec.lastrowid
+        for tc, ad, soyad in misafirler:
+            baglanti.execute(
+                """
+                INSERT INTO rezervasyon_misafirleri (rezervasyon_id, tc_no, ad, soyad)
+                VALUES (?, ?, ?, ?)
+                """,
+                (rez_id, tc, ad, soyad),
+            )
+
         baglanti.commit()
         baglanti.close()
         return redirect("/rezervasyonlar")
@@ -187,6 +267,7 @@ def rezervasyon_ekle():
 @bp_rezervasyon.get("/rezervasyon/<int:rez_id>")
 def rezervasyon_detay(rez_id):
     baglanti = baglan()
+    _rezervasyon_semasi_hazirla(baglanti)
     rezervasyon = baglanti.execute(
         """
         SELECT
@@ -205,12 +286,18 @@ def rezervasyon_detay(rez_id):
         """,
         (rez_id,),
     ).fetchone()
-    baglanti.close()
 
     if rezervasyon is None:
+        baglanti.close()
         return "Rezervasyon bulunamadı.", 404
 
-    return render_template("rezervasyon_detay.html", r=rezervasyon)
+    misafirler = baglanti.execute(
+        "SELECT tc_no, ad, soyad FROM rezervasyon_misafirleri WHERE rezervasyon_id = ? ORDER BY id",
+        (rez_id,),
+    ).fetchall()
+    baglanti.close()
+
+    return render_template("rezervasyon_detay.html", r=rezervasyon, misafirler=misafirler)
 
 
 def _rezervasyon_durum_guncelle(rez_id, yeni_durum):

@@ -15,9 +15,9 @@
     <p>
         <label>Oda Tipi:</label><br>
         <select name="tip" required>
-            <option value="Standart" {% if oda["tip"] == "Standart" %}selected{% endif %}>Standart</option>
-            <option value="Lüks" {% if oda["tip"] == "Lüks" %}selected{% endif %}>Lüks</option>
-            <option value="Suit" {% if oda["tip"] == "Suit" %}selected{% endif %}>Suit</option>
+            {% for tip in oda_tipleri %}
+            <option value="{{ tip }}" {% if oda["tip"] == tip %}selected{% endif %}>{{ tip }}</option>
+            {% endfor %}
         </select>
     </p>
     <p>

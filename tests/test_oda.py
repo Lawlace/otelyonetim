@@ -8,7 +8,7 @@ def test_yeni_oda_ekleme_basarili(client):
         "/oda-ekle",
         data={
             "oda_no": "101",
-            "tip": "Standart",
+            "tip": "Standart Oda",
             "kapasite": "2",
             "gecelik_fiyat": "1500",
         },
@@ -17,7 +17,7 @@ def test_yeni_oda_ekleme_basarili(client):
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
     assert "101" in html
-    assert "Standart" in html
+    assert "Standart Oda" in html
     assert "1500.00 TL" in html
 
 
@@ -26,8 +26,8 @@ def test_negatif_fiyat_veya_ayni_oda_no_engellenir(client):
         "/oda-ekle",
         data={
             "oda_no": "102",
-            "tip": "Lüks",
-            "kapasite": "2",
+            "tip": "Aile Odası",
+            "kapasite": "4",
             "gecelik_fiyat": "-500",
         },
     )
@@ -36,7 +36,7 @@ def test_negatif_fiyat_veya_ayni_oda_no_engellenir(client):
 
     veri = {
         "oda_no": "103",
-        "tip": "Suit",
+        "tip": "Suit Oda",
         "kapasite": "4",
         "gecelik_fiyat": "3000",
     }
@@ -51,7 +51,7 @@ def test_oda_guncelleme_sayfasi_ve_bakima_alma(client):
         "/oda-ekle",
         data={
             "oda_no": "201",
-            "tip": "Standart",
+            "tip": "Standart Oda",
             "kapasite": "2",
             "gecelik_fiyat": "1200",
         },
@@ -65,15 +65,15 @@ def test_oda_guncelleme_sayfasi_ve_bakima_alma(client):
         "/oda-guncelle/1",
         data={
             "oda_no": "201",
-            "tip": "Lüks",
-            "kapasite": "3",
+            "tip": "Aile Odası",
+            "kapasite": "4",
             "gecelik_fiyat": "2200",
             "durum": "Müsait",
         },
         follow_redirects=True,
     )
     assert guncelle.status_code == 200
-    assert "Lüks" in guncelle.get_data(as_text=True)
+    assert "Aile Odası" in guncelle.get_data(as_text=True)
     assert "2200.00 TL" in guncelle.get_data(as_text=True)
 
     bakim = client.post("/oda-durum/1", follow_redirects=True)
@@ -84,8 +84,8 @@ def test_oda_guncelleme_sayfasi_ve_bakima_alma(client):
         "/oda-guncelle/1",
         data={
             "oda_no": "201",
-            "tip": "Lüks",
-            "kapasite": "3",
+            "tip": "Aile Odası",
+            "kapasite": "4",
             "gecelik_fiyat": "2200",
             "durum": "Dolu",
         },
@@ -100,7 +100,7 @@ def test_oda_silme(client):
         "/oda-ekle",
         data={
             "oda_no": "301",
-            "tip": "Suit",
+            "tip": "Suit Oda",
             "kapasite": "4",
             "gecelik_fiyat": "4000",
         },
