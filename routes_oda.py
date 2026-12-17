@@ -1,8 +1,7 @@
 from flask import Blueprint, render_template, request, redirect
 from db import baglan
 
-# Ugur - Asama 1 (ugur/feature-oda)
-# Sayfalar: /odalar, /oda-ekle, /oda-guncelle/<id>
+# Oda yönetimi rotaları: /odalar, /oda-ekle, /oda-guncelle/<id>
 bp_oda = Blueprint("oda", __name__)
 
 

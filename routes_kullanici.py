@@ -19,10 +19,10 @@ def kullanici_listesi():
 @bp_kullanici.route("/kullanici-ekle", methods=["GET","POST"])
 def kullanici_ekle():
     if request.method == "POST":
-        ad_soyad = request.form.get("ad_soyad","").strip()
-        eposta = request.form.get("eposta","").strip()
-        telefon = request.form.get("telefon","").strip()
-        sifre = request.form.get("sifre","").strip()
+        ad_soyad = " ".join(request.form.get("ad_soyad", "").split())
+        eposta = request.form.get("eposta", "").strip().lower()
+        telefon = request.form.get("telefon", "").strip()
+        sifre = request.form.get("sifre", "").strip()
 
         if not ad_soyad or not eposta or not telefon or not sifre:
             return render_template("kullanici_ekle.html", hata="Lütfen tüm alanları doldurun"), 400
@@ -46,8 +46,8 @@ def kullanici_ekle():
 @bp_kullanici.route("/giris",methods=["GET","POST"])
 def kullanici_giris():
     if request.method == "POST":
-        eposta = request.form.get("eposta","").strip()
-        sifre = request.form.get("sifre","").strip()
+        eposta = request.form.get("eposta", "").strip().lower()
+        sifre = request.form.get("sifre", "").strip()
 
         if not eposta or not sifre:
             return render_template("giris.html", hata="Lütfen e-posta ve şifre girin."), 400
@@ -67,8 +67,8 @@ def kullanici_giris():
 @bp_kullanici.route("/sifremi-unuttum",methods=["GET","POST"])
 def sifremi_unuttum():
     if request.method == "POST":
-        eposta = request.form.get("eposta","").strip()
-        yeni_sifre = request.form.get("yeni_sifre","").strip()
+        eposta = request.form.get("eposta", "").strip().lower()
+        yeni_sifre = request.form.get("yeni_sifre", "").strip()
 
         if not eposta or not yeni_sifre:
             return render_template("sifremi_unuttum.html",hata="Lütfen tüm alanları doldurun."),400

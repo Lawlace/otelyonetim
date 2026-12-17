@@ -76,3 +76,32 @@ def test_kullanici_silme(client):
     sil_yanit = client.post("/kullanici-sil/1", follow_redirects=True)
     assert sil_yanit.status_code == 200
     assert "sil@ornek.com" not in sil_yanit.get_data(as_text=True)
+
+
+def test_eposta_buyuk_kucuk_harf_ve_bosluk_duzeltmesi(client):
+    yanit = client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "  Ali   Yılmaz  ",
+            "eposta": "  Ali@Ornek.COM  ",
+            "telefon": "05559998877",
+            "sifre": "1234",
+        },
+        follow_redirects=True,
+    )
+    assert yanit.status_code == 200
+    html = yanit.get_data(as_text=True)
+    assert "Ali Yılmaz" in html
+    assert "ali@ornek.com" in html
+
+    tekrar = client.post(
+        "/kullanici-ekle",
+        data={
+            "ad_soyad": "Ali Yılmaz",
+            "eposta": "ALI@ornek.com",
+            "telefon": "05559998877",
+            "sifre": "1234",
+        },
+    )
+    assert tekrar.status_code == 400
+    assert "Bu e-posta adresi zaten kayıtlı" in tekrar.get_data(as_text=True)
