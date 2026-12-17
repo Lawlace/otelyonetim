@@ -130,6 +130,14 @@ def rezervasyon_ekle():
                 "Bakımda olan odaya rezervasyon oluşturulamaz.",
             )
 
+        if oda["durum"] == "Dolu":
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Dolu durumda olan odaya rezervasyon oluşturulamaz.",
+            )
+
         if kisi_sayisi > oda["kapasite"]:
             return _hata_yaniti(
                 baglanti,
@@ -216,6 +224,18 @@ def rezervasyon_detay(rez_id):
 
 def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
     baglanti = baglan()
+    mevcut = baglanti.execute(
+        "SELECT durum FROM rezervasyonlar WHERE id = ?", (rez_id,)
+    ).fetchone()
+
+    if mevcut is None:
+        baglanti.close()
+        return "Rezervasyon bulunamadı.", 404
+
+    if mevcut["durum"] == "İptal Edildi" and yeni_durum == "Giriş Yapıldı":
+        baglanti.close()
+        return "İptal edilmiş rezervasyona giriş yapılamaz.", 400
+
     baglanti.execute(
         "UPDATE rezervasyonlar SET durum = ? WHERE id = ?",
         (yeni_durum, rez_id),
