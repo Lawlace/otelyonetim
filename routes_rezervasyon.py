@@ -2,8 +2,7 @@ from datetime import datetime
 from flask import Blueprint, render_template, request, redirect
 from db import baglan
 
-# Ugur - Asama 2 (feature/rezervasyon dalinda gelistirilecek)
-# Sayfalar: /rezervasyonlar, /rezervasyon-ekle, /rezervasyon/<id>
+
 bp_rezervasyon = Blueprint("rezervasyon", __name__)
 
 

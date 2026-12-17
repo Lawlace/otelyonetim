@@ -2,7 +2,7 @@ from datetime import datetime
 from flask import Blueprint, render_template, request
 from db import baglan
 
-# Sayfalar: /musait-odalar, /rapor ve fiyat/indirim hesaplama fonksiyonlari
+
 bp_arama_fiyat = Blueprint("arama_fiyat", __name__)
 
 
@@ -134,7 +134,6 @@ def musait_odalar():
             arama_yapildi=True,
         )
 
-    # Tarih secilmemisse anlik olarak durumu 'Müsait' ve kapasitesi uygun odalari goster
     baglanti = baglan()
     odalar_db = baglanti.execute(
         """

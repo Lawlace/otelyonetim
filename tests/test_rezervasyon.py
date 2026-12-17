@@ -126,3 +126,43 @@ def test_rezervasyon_detay_sayfasi_ve_iptal_islemi(client):
     iptal = client.post("/rezervasyon-iptal/1", follow_redirects=True)
     assert iptal.status_code == 200
     assert "İptal Edildi" in iptal.get_data(as_text=True)
+
+
+def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):
+    _ornek_veri_ekle()
+
+    client.post(
+        "/rezervasyon-ekle",
+        data={
+            "kullanici_id": "1",
+            "oda_id": "1",
+            "giris_tarihi": "2026-09-01",
+            "cikis_tarihi": "2026-09-04",
+            "kisi_sayisi": "2",
+        },
+    )
+
+    client.post("/rezervasyon-iptal/1")
+    iptal_sonrasi_giris = client.post("/rezervasyon-giris/1")
+    assert iptal_sonrasi_giris.status_code == 400
+    assert "İptal edilmiş rezervasyona giriş yapılamaz" in iptal_sonrasi_giris.get_data(
+        as_text=True
+    )
+
+    olmayan_giris = client.post("/rezervasyon-giris/999")
+    assert olmayan_giris.status_code == 404
+
+    client.post("/oda-durum/1", data={"durum": "Dolu"})
+    dolu_oda_rez = client.post(
+        "/rezervasyon-ekle",
+        data={
+            "kullanici_id": "1",
+            "oda_id": "1",
+            "giris_tarihi": "2026-09-10",
+            "cikis_tarihi": "2026-09-12",
+            "kisi_sayisi": "1",
+        },
+    )
+    assert dolu_oda_rez.status_code == 400
+    assert "Dolu durumda olan odaya" in dolu_oda_rez.get_data(as_text=True)
+
