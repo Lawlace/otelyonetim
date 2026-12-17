@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect
 from db import baglan
 
-# Oda yönetimi rotaları: /odalar, /oda-ekle, /oda-guncelle/<id>
+
 bp_oda = Blueprint("oda", __name__)
 
 
@@ -10,7 +10,6 @@ ODA_DURUMLARI = ("Müsait", "Dolu", "Bakımda")
 
 
 def _oda_form_dogrula(form):
-    """Oda ekleme ve güncelleme formlarındaki ortak alanları doğrular."""
     oda_no = form.get("oda_no", "").strip()
     tip = form.get("tip", "").strip()
     kapasite_str = form.get("kapasite", "").strip()
