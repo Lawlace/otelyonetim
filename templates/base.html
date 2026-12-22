@@ -46,9 +46,19 @@
         {% block icerik %}{% endblock %}
     </main>
 
-    <footer class="alt-bilgi">
-        <div class="alt-bilgi-marka">Otel Rezervasyon Yönetim Sistemi</div>
-        <div>Konfor, Dinginlik ve Eksiksiz Rezervasyon Yönetimi</div>
+    <footer class="alt-bilgi" id="altBilgiBar">
+        <div class="alt-bilgi-orta">
+            <span class="alt-bilgi-marka">&copy; X Yazılım 2026</span>
+        </div>
+        <div class="alt-bilgi-sag">
+            <a class="alt-bilgi-eposta" href="mailto:iletisim@xyazilim.com">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-10 6L2 7"></path>
+                </svg>
+                <span>iletisim@xyazilim.com</span>
+            </a>
+        </div>
     </footer>
 
     <script>
@@ -132,6 +142,144 @@
                 setTimeout(function () {
                     window.location.href = hedef;
                 }, 220);
+            });
+        });
+    })();
+
+    (function () {
+        /* 1. En alta inildiginde daha fazla kaydirilinca alttan acilan footer */
+        const footer = document.getElementById("altBilgiBar");
+        if (footer) {
+            let dokunmaBaslangicY = null;
+
+            function enAlttaMi() {
+                const scrollY = window.scrollY || window.pageYOffset;
+                const gorunen = window.innerHeight;
+                const toplam = document.documentElement.scrollHeight;
+                return scrollY + gorunen >= toplam - 6;
+            }
+
+            window.addEventListener("wheel", function (e) {
+                if (e.deltaY > 0 && enAlttaMi()) {
+                    footer.classList.add("acik");
+                } else if (e.deltaY < -8) {
+                    footer.classList.remove("acik");
+                }
+            }, { passive: true });
+
+            window.addEventListener("scroll", function () {
+                if (!enAlttaMi()) {
+                    footer.classList.remove("acik");
+                }
+            }, { passive: true });
+
+            window.addEventListener("touchstart", function (e) {
+                if (e.touches && e.touches.length) {
+                    dokunmaBaslangicY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            window.addEventListener("touchmove", function (e) {
+                if (dokunmaBaslangicY === null || !e.touches || !e.touches.length) return;
+                const fark = dokunmaBaslangicY - e.touches[0].clientY;
+                if (fark > 18 && enAlttaMi()) {
+                    footer.classList.add("acik");
+                } else if (fark < -18) {
+                    footer.classList.remove("acik");
+                }
+            }, { passive: true });
+        }
+
+        /* 2. Tum tarih alanlarini Turkce gg.aa.yyyy formatinda calistir (backend YYYY-MM-DD korunur) */
+        function isoToTr(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((iso || "").trim());
+            return m ? (m[3] + "." + m[2] + "." + m[1]) : "";
+        }
+
+        function trToIso(tr) {
+            const temiz = (tr || "").trim();
+            let m = /^(\d{2})[./-](\d{2})[./-](\d{4})$/.exec(temiz);
+            if (m) return m[3] + "-" + m[2] + "-" + m[1];
+            if (/^\d{4}-\d{2}-\d{2}$/.test(temiz)) return temiz;
+            return "";
+        }
+
+        document.querySelectorAll('input[type="date"]').forEach(function (orijinal) {
+            const ad = orijinal.getAttribute("name");
+            const zorunlu = orijinal.hasAttribute("required");
+            const baslangicIso = orijinal.value || "";
+
+            const kutu = document.createElement("div");
+            kutu.className = "tr-tarih-kutu";
+            orijinal.parentNode.insertBefore(kutu, orijinal);
+
+            const gizliIso = document.createElement("input");
+            gizliIso.type = "hidden";
+            gizliIso.name = ad;
+            gizliIso.value = baslangicIso;
+
+            const gosterge = document.createElement("input");
+            gosterge.type = "text";
+            gosterge.className = "tr-tarih-gosterge";
+            gosterge.placeholder = "gg.aa.yyyy";
+            gosterge.inputMode = "numeric";
+            gosterge.maxLength = 10;
+            gosterge.autocomplete = "off";
+            gosterge.value = isoToTr(baslangicIso);
+            if (zorunlu) gosterge.required = true;
+
+            orijinal.removeAttribute("name");
+            orijinal.removeAttribute("required");
+            orijinal.className = "tr-tarih-gizli-picker";
+            orijinal.tabIndex = -1;
+            orijinal.setAttribute("aria-hidden", "true");
+
+            const ikon = document.createElement("span");
+            ikon.className = "tr-tarih-ikon";
+            ikon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>';
+
+            kutu.appendChild(gosterge);
+            kutu.appendChild(gizliIso);
+            kutu.appendChild(orijinal);
+            kutu.appendChild(ikon);
+
+            function takvimAc() {
+                if (typeof orijinal.showPicker === "function") {
+                    try { orijinal.showPicker(); } catch (err) {}
+                } else {
+                    orijinal.focus();
+                }
+            }
+
+            ikon.addEventListener("click", takvimAc);
+            gosterge.addEventListener("click", takvimAc);
+
+            orijinal.addEventListener("change", function () {
+                gizliIso.value = orijinal.value;
+                gosterge.value = isoToTr(orijinal.value);
+                gosterge.setCustomValidity("");
+            });
+
+            gosterge.addEventListener("input", function () {
+                let rakamlar = gosterge.value.replace(/\D/g, "").slice(0, 8);
+                if (rakamlar.length > 4) {
+                    gosterge.value = rakamlar.slice(0, 2) + "." + rakamlar.slice(2, 4) + "." + rakamlar.slice(4);
+                } else if (rakamlar.length > 2) {
+                    gosterge.value = rakamlar.slice(0, 2) + "." + rakamlar.slice(2);
+                } else {
+                    gosterge.value = rakamlar;
+                }
+
+                const iso = trToIso(gosterge.value);
+                gizliIso.value = iso;
+                if (iso) {
+                    orijinal.value = iso;
+                    gosterge.setCustomValidity("");
+                } else if (gosterge.value.length > 0) {
+                    gosterge.setCustomValidity("Lütfen tarihi gg.aa.yyyy formatında girin.");
+                } else {
+                    gosterge.setCustomValidity("");
+                }
             });
         });
     })();
