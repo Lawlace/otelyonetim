@@ -2,23 +2,42 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Otel Yönetim Sistemi</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <nav>
-        <a href="/">Ana Sayfa</a>
-        <a href="/odalar">Odalar</a>
-        <a href="/kullanicilar">Kullanıcılar</a>
-        <a href="/musait-odalar">Müsait Odalar</a>
-        <a href="/rezervasyonlar">Rezervasyonlar</a>
-        <a href="/rapor">Rapor</a>
-        <a href="/hakkinda">Hakkında</a>
-        <a href="/giris">Giriş</a>
+        <div class="nav-linkler">
+            <a class="nav-marka" href="/">Otel Yönetim</a>
+            <a href="/">Ana Sayfa</a>
+            <a href="/odalar">Odalar</a>
+            <a href="/musait-odalar">Müsait Odalar</a>
+            <a href="/rezervasyonlar">Rezervasyonlar</a>
+            <a href="/kullanicilar">Kullanıcılar</a>
+            <a href="/rapor">Rapor</a>
+            <a href="/hakkinda">Hakkında</a>
+            {% if session.get("rol") == "admin" %}
+            <a href="/admin">Admin Paneli</a>
+            {% endif %}
+        </div>
+
+        <div class="nav-sag">
+            {% if session.get("kullanici_id") %}
+            <span class="nav-kullanici">{{ session.get("kullanici_ad", "Kullanıcı") }}</span>
+            <a class="nav-giris" href="/cikis">Çıkış</a>
+            {% else %}
+            <a class="nav-giris" href="/giris">Giriş Yap</a>
+            {% endif %}
+        </div>
     </nav>
 
     <div class="icerik">
         {% block icerik %}{% endblock %}
     </div>
+
+    <footer class="alt-bilgi">
+        Otel Rezervasyon Yönetim Sistemi
+    </footer>
 </body>
 </html>

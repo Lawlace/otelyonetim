@@ -1,6 +1,90 @@
 {% extends "base.html" %}
 
 {% block icerik %}
-<h1>Otel Yönetim Sistemi</h1>
-<p>Ana sayfa şablonu.</p>
+<section class="hero">
+    <h1>Otel Yönetim Sistemi</h1>
+    <p>Oda durumlarını, müsaitlik aramalarını, misafir kayıtlarını ve rezervasyon işlemlerini tek merkezden hızlı ve güvenli şekilde yönetin.</p>
+    <div class="hero-butonlar">
+        <a class="buton" href="/rezervasyon-ekle">+ Yeni Rezervasyon Oluştur</a>
+        <a class="buton buton-altin" href="/musait-odalar">Müsait Oda Ara</a>
+    </div>
+</section>
+
+<div class="bolum-baslik">
+    <h2>Hızlı Erişim Menüsü</h2>
+</div>
+
+<section class="hizli-erisim-grid">
+    <a class="hizli-kart" href="/odalar">
+        <h3>Odalar</h3>
+        <p>Tüm odaları, kapasiteleri, fiyatları ve anlık Müsait / Dolu / Bakımda durumlarını görüntüleyin.</p>
+    </a>
+    <a class="hizli-kart" href="/musait-odalar">
+        <h3>Müsait Odalar</h3>
+        <p>Tarih ve kişi sayısına göre boş odaları ve 7+ gece %10 indirimli tutarları hesaplayın.</p>
+    </a>
+    <a class="hizli-kart" href="/rezervasyonlar">
+        <h3>Rezervasyonlar</h3>
+        <p>Aktif rezervasyonları inceleyin, check-in yapın veya iptal işlemlerini yönetin.</p>
+    </a>
+    <a class="hizli-kart" href="/rezervasyon-ekle">
+        <h3>Yeni Rezervasyon</h3>
+        <p>Oda seçip misafir TC kimlik ve iletişim bilgileriyle hızlı rezervasyon oluşturun.</p>
+    </a>
+    <a class="hizli-kart" href="/kullanicilar">
+        <h3>Kullanıcılar</h3>
+        <p>Kayıtlı misafir ve kullanıcı hesaplarını görüntüleyin veya yeni kayıt ekleyin.</p>
+    </a>
+    <a class="hizli-kart" href="/rapor">
+        <h3>Doluluk ve Gelir Raporu</h3>
+        <p>Otelin doluluk oranını, oda dağılımını ve toplam beklenen gelirini takip edin.</p>
+    </a>
+</section>
+
+<div class="bolum-baslik">
+    <h2>Oda Tiplerimiz</h2>
+    <a href="/musait-odalar">Fiyat ve Müsaitlik Gör →</a>
+</div>
+
+<section class="oda-vitrin-grid">
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/standart-oda.webp') }}" alt="Standart Oda">
+        <div class="oda-kart-govde">
+            <span class="rozet">Standart</span>
+            <h3>Standart Oda</h3>
+            <p>Çift kişilik konforlu yatak, doğal gün ışığı alan ferah tasarım ve temel konaklama olanakları.</p>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/ikiz-oda.webp') }}" alt="İkiz Yataklı Standart Oda">
+        <div class="oda-kart-govde">
+            <span class="rozet">İkiz Yataklı</span>
+            <h3>Standart Oda (Twin)</h3>
+            <p>İki ayrı tek kişilik yatak düzeniyle arkadaş grupları ve iş seyahatleri için ideal seçim.</p>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/aile-odasi.webp') }}" alt="Aile Odası">
+        <div class="oda-kart-govde">
+            <span class="rozet rozet-altin">Aile</span>
+            <h3>Aile Odası</h3>
+            <p>Geniş çift kişilik yatağa ek oturma ve dinlenme köşesiyle aileler için ekstra yaşam alanı.</p>
+            <a class="buton buton-altin" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/suit-oda.webp') }}" alt="Suit Oda">
+        <div class="oda-kart-govde">
+            <span class="rozet rozet-altin">Suit</span>
+            <h3>Suit Oda</h3>
+            <p>Özel çalışma alanı, geniş giyinme bölümü ve üst segment konfor sunan en prestijli oda tipimiz.</p>
+            <a class="buton buton-altin" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+</section>
 {% endblock %}
