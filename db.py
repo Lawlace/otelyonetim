@@ -97,12 +97,21 @@ def init_db(db_yolu="otel.db"):
         varsayilan_tipler = [
             ("Standart Oda", 2, "Tek veya çift kişilik konforlu standart konaklama odası."),
             ("Aile Odası", 4, "Geniş aile konaklamaları için çok yataklı oda."),
-            ("Suit Oda", 3, "Özel oturma alanına sahip üst sınıf geniş oda."),
+            ("Lüks Oda", 3, "Özel oturma alanına sahip üst sınıf geniş oda."),
         ]
         baglanti.executemany(
             "INSERT INTO oda_tipleri (ad, varsayilan_kapasite, aciklama) VALUES (?, ?, ?)",
             varsayilan_tipler,
         )
+    else:
+        mevcut_luks = baglanti.execute(
+            "SELECT id FROM oda_tipleri WHERE ad = 'Lüks Oda'"
+        ).fetchone()
+        if mevcut_luks is None:
+            baglanti.execute(
+                "UPDATE oda_tipleri SET ad = 'Lüks Oda' WHERE ad = 'Suit Oda'"
+            )
+    baglanti.execute("UPDATE odalar SET tip = 'Lüks Oda' WHERE tip = 'Suit Oda'")
 
     baglanti.commit()
     baglanti.close()

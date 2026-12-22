@@ -73,10 +73,9 @@ def kullanici_giris():
         session["kullanici_id"] = kullanici["id"]
         session["kullanici_ad"] = kullanici["ad_soyad"]
         session["rol"] = kullanici["rol"]
-        return render_template(
-            "giris.html",
-            basari=f"Giriş başarılı! Hoş geldiniz, {kullanici['ad_soyad']}.",
-        )
+        if kullanici["rol"] == "admin":
+            return redirect("/admin")
+        return redirect("/")
 
     return render_template("giris.html")
 

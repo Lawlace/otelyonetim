@@ -36,7 +36,7 @@ def test_negatif_fiyat_veya_ayni_oda_no_engellenir(client):
 
     veri = {
         "oda_no": "103",
-        "tip": "Suit Oda",
+        "tip": "Lüks Oda",
         "kapasite": "4",
         "gecelik_fiyat": "3000",
     }
@@ -100,7 +100,7 @@ def test_oda_silme(client):
         "/oda-ekle",
         data={
             "oda_no": "301",
-            "tip": "Suit Oda",
+            "tip": "Lüks Oda",
             "kapasite": "4",
             "gecelik_fiyat": "4000",
         },

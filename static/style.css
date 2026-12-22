@@ -15,6 +15,37 @@
     box-sizing: border-box;
 }
 
+/* Ozel Altin Kaydirma Cubugu (Scrollbar) & Secim Rengi */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--altin-orta) var(--altin-en-koyu);
+    overflow-y: auto;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--altin-en-koyu);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--altin-koyu) 0%, var(--altin-orta) 100%);
+    border-radius: 5px;
+    border: 2px solid var(--altin-en-koyu);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--altin-acik);
+}
+
+::selection {
+    background-color: var(--altin-acik);
+    color: var(--altin-en-koyu);
+}
+
 body {
     font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;

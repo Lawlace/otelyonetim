@@ -4,7 +4,7 @@ from db import baglan
 
 bp_oda = Blueprint("oda", __name__)
 
-VARSAYILAN_ODA_TIPLERI = ("Standart Oda", "Aile Odası", "Suit Oda")
+VARSAYILAN_ODA_TIPLERI = ("Standart Oda", "Aile Odası", "Lüks Oda")
 ODA_DURUMLARI = ("Müsait", "Dolu", "Bakımda")
 
 
