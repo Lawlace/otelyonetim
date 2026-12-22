@@ -37,7 +37,7 @@ body {
 }
 
 nav {
-    background: linear-gradient(180deg, var(--yesil-koyu) 0%, #0D4220 72%, var(--altin-koyu) 100%);
+    background: linear-gradient(90deg, var(--altin-koyu) 0%, #2A2009 60%, #1F1807 100%);
     padding: 13px 26px;
     display: flex;
     flex-wrap: wrap;
@@ -114,7 +114,7 @@ nav a {
     max-width: 1140px;
     margin: 26px auto;
     padding: 28px;
-    background: linear-gradient(180deg, rgba(16, 62, 34, 0.67) 0%, rgba(30, 28, 14, 0.67) 45%, rgba(79, 61, 16, 0.67) 100%);
+    background-color: rgba(24, 18, 7, 0.67);
     backdrop-filter: blur(10px);
     border-radius: 14px;
     border: 1px solid var(--kenarlik-kahve);
@@ -145,7 +145,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin: 14px 0 20px 0;
-    background-color: rgba(40, 31, 14, 0.75);
+    background-color: rgba(40, 31, 14, 0.77);
     border-radius: 8px;
     overflow: hidden;
 }
@@ -157,14 +157,14 @@ table, th, td {
 }
 
 th {
-    background: linear-gradient(180deg, var(--yesil-koyu) 0%, var(--altin-koyu) 100%);
+    background-color: var(--altin-koyu);
     color: var(--altin-acik);
     font-weight: 600;
     border-bottom: 2px solid var(--altin-orta);
 }
 
 tbody tr:nth-child(even) {
-    background-color: rgba(30, 23, 10, 0.70);
+    background-color: rgba(30, 23, 10, 0.72);
 }
 
 tbody tr:hover {
@@ -259,7 +259,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 
 /* Anasayfa Hero */
 .hero {
-    background: linear-gradient(180deg, rgba(16, 79, 40, 0.79) 0%, rgba(28, 56, 26, 0.75) 50%, rgba(79, 61, 16, 0.79) 100%);
+    background: linear-gradient(135deg, rgba(79, 61, 16, 0.79) 0%, rgba(38, 29, 8, 0.75) 65%, rgba(45, 34, 10, 0.79) 100%);
     color: var(--metin-acik);
     padding: 32px 28px;
     border-radius: 12px;
