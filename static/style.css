@@ -464,15 +464,10 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 .hizli-kart-ust {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .hizli-ikon {
-    width: 38px;
-    height: 38px;
-    border-radius: 4px;
-    background-color: var(--altin-koyu);
-    border: 1px solid var(--altin-orta);
     color: var(--altin-acik);
     display: inline-flex;
     align-items: center;
