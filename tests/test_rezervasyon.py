@@ -140,9 +140,30 @@ def test_rezervasyon_detay_sayfasi_ve_iptal_islemi(client):
     assert giris.status_code == 200
     assert "Giriş Yapıldı" in giris.get_data(as_text=True)
 
+    odalar_dolu_html = client.get("/odalar").get_data(as_text=True)
+    assert '<span class="rozet rozet-altin">Dolu</span>' in odalar_dolu_html
+
     iptal = client.post("/rezervasyon-iptal/1", follow_redirects=True)
     assert iptal.status_code == 200
     assert "İptal Edildi" in iptal.get_data(as_text=True)
+
+    odalar_musait_html = client.get("/odalar").get_data(as_text=True)
+    assert '<span class="rozet rozet-altin">Dolu</span>' not in odalar_musait_html
+
+
+def test_rezervasyon_checkout_odayi_tekrar_musait_yapar(client):
+    _ornek_veri_ekle(client)
+    client.post(
+        "/rezervasyon-ekle",
+        data=_gecerli_rezervasyon_verisi(giris=_gun(45), cikis=_gun(47)),
+    )
+    client.post("/rezervasyon-giris/1")
+    assert '<span class="rozet rozet-altin">Dolu</span>' in client.get("/odalar").get_data(as_text=True)
+
+    cikis = client.post("/rezervasyon-cikis/1", follow_redirects=True)
+    assert cikis.status_code == 200
+    assert "Çıkış Yapıldı" in cikis.get_data(as_text=True)
+    assert '<span class="rozet rozet-altin">Dolu</span>' not in client.get("/odalar").get_data(as_text=True)
 
 
 def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):

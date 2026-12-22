@@ -66,11 +66,15 @@
 <div class="uyari uyari-bilgi">Bu rezervasyon için kayıtlı misafir detayı bulunmamaktadır.</div>
 {% endif %}
 
-{% if r["durum"] != "İptal Edildi" %}
+{% if r["durum"] not in ("İptal Edildi", "Çıkış Yapıldı") %}
 <div style="margin-top: 12px;">
     {% if r["durum"] == "Onaylandı" %}
     <form method="POST" action="/rezervasyon-giris/{{ r['id'] }}" style="display:inline;">
         <button type="submit">Check-in (Giriş Yapıldı)</button>
+    </form>
+    {% elif r["durum"] == "Giriş Yapıldı" %}
+    <form method="POST" action="/rezervasyon-cikis/{{ r['id'] }}" style="display:inline;">
+        <button type="submit">Check-out (Çıkış Yapıldı)</button>
     </form>
     {% endif %}
     <form method="POST" action="/rezervasyon-iptal/{{ r['id'] }}" style="display:inline;">

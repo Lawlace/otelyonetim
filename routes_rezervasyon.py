@@ -8,7 +8,6 @@ bp_rezervasyon = Blueprint("rezervasyon", __name__)
 
 
 def _rezervasyon_semasi_hazirla(baglanti):
-    """Rezervasyon telefonu ve misafir detay tablosunun varlığını garanti eder."""
     sutunlar = [
         satir["name"]
         for satir in baglanti.execute("PRAGMA table_info(rezervasyonlar)").fetchall()
@@ -326,14 +325,14 @@ def rezervasyon_detay(rez_id):
 def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
     baglanti = baglan()
     mevcut = baglanti.execute(
-        "SELECT durum FROM rezervasyonlar WHERE id = ?", (rez_id,)
+        "SELECT oda_id, durum FROM rezervasyonlar WHERE id = ?", (rez_id,)
     ).fetchone()
 
     if mevcut is None:
         baglanti.close()
         return "Rezervasyon bulunamadı.", 404
 
-    if mevcut["durum"] == "İptal Edildi" and yeni_durum == "Giriş Yapıldı":
+    if mevcut["durum"] == "İptal Edildi" and yeni_durum in ("Giriş Yapıldı", "Çıkış Yapıldı"):
         baglanti.close()
         return "İptal edilmiş rezervasyona giriş yapılamaz.", 400
 
@@ -341,6 +340,24 @@ def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
         "UPDATE rezervasyonlar SET durum = ? WHERE id = ?",
         (yeni_durum, rez_id),
     )
+
+    oda_id = mevcut["oda_id"]
+    if yeni_durum == "Giriş Yapıldı":
+        baglanti.execute(
+            "UPDATE odalar SET durum = 'Dolu' WHERE id = ?",
+            (oda_id,),
+        )
+    elif yeni_durum in ("İptal Edildi", "Çıkış Yapıldı"):
+        aktif_konaklama = baglanti.execute(
+            "SELECT COUNT(*) FROM rezervasyonlar WHERE oda_id = ? AND durum = 'Giriş Yapıldı'",
+            (oda_id,),
+        ).fetchone()[0]
+        if aktif_konaklama == 0:
+            baglanti.execute(
+                "UPDATE odalar SET durum = 'Müsait' WHERE id = ? AND durum = 'Dolu'",
+                (oda_id,),
+            )
+
     baglanti.commit()
     baglanti.close()
     return redirect(f"/rezervasyon/{rez_id}")
@@ -349,6 +366,11 @@ def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
 @bp_rezervasyon.post("/rezervasyon-giris/<int:rez_id>")
 def rezervasyon_giris(rez_id):
     return _rezervasyon_durum_guncelle(rez_id, "Giriş Yapıldı")
+
+
+@bp_rezervasyon.post("/rezervasyon-cikis/<int:rez_id>")
+def rezervasyon_cikis(rez_id):
+    return _rezervasyon_durum_guncelle(rez_id, "Çıkış Yapıldı")
 
 
 @bp_rezervasyon.post("/rezervasyon-iptal/<int:rez_id>")

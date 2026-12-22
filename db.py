@@ -142,5 +142,16 @@ def init_db(db_yolu="otel.db"):
                 baslangic_odalar,
             )
 
+    baglanti.execute(
+        """
+        UPDATE odalar
+        SET durum = 'Dolu'
+        WHERE durum = 'Müsait'
+          AND id IN (
+              SELECT oda_id FROM rezervasyonlar WHERE durum = 'Giriş Yapıldı'
+          )
+        """
+    )
+
     baglanti.commit()
     baglanti.close()
