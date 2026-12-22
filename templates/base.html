@@ -163,9 +163,58 @@
             }, 210);
         }
 
+        function butonGenisletmeGecisi(buton, hedef) {
+            const rect = buton.getBoundingClientRect();
+            const stil = window.getComputedStyle(buton);
+            const arkaplan = stil.backgroundColor || "#825E00";
+            const yaricap = stil.borderRadius || "3px";
+
+            const katman = document.createElement("div");
+            katman.className = "buton-gecis-katmani";
+            katman.style.top = rect.top + "px";
+            katman.style.left = rect.left + "px";
+            katman.style.width = rect.width + "px";
+            katman.style.height = rect.height + "px";
+            katman.style.backgroundColor = arkaplan;
+            katman.style.borderRadius = yaricap;
+            katman.style.border = stil.border;
+            document.body.appendChild(katman);
+
+            sessionStorage.setItem("butonGecisRenk", arkaplan);
+
+            katman.offsetHeight;
+            requestAnimationFrame(function () {
+                katman.classList.add("tam-ekran");
+            });
+
+            setTimeout(function () {
+                window.location.href = hedef;
+            }, 390);
+        }
+
+        const oncekiButonRenk = sessionStorage.getItem("butonGecisRenk");
+        if (oncekiButonRenk) {
+            sessionStorage.removeItem("butonGecisRenk");
+            const acilisKatmani = document.createElement("div");
+            acilisKatmani.className = "buton-gecis-katmani tam-ekran";
+            acilisKatmani.style.backgroundColor = oncekiButonRenk;
+            document.body.appendChild(acilisKatmani);
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    acilisKatmani.classList.add("kaybol");
+                    setTimeout(function () {
+                        acilisKatmani.remove();
+                    }, 340);
+                });
+            });
+        }
+
         window.addEventListener("pageshow", function (ev) {
-            if (ev.persisted && icerikKutusu) {
-                icerikKutusu.classList.remove("sayfa-cikis");
+            if (ev.persisted) {
+                document.querySelectorAll(".buton-gecis-katmani").forEach(function (el) {
+                    el.remove();
+                });
+                if (icerikKutusu) icerikKutusu.classList.remove("sayfa-cikis");
                 nav.classList.remove("nav-gecis");
             }
         });
@@ -181,7 +230,12 @@
             if (hedef === window.location.pathname + window.location.search) return;
 
             e.preventDefault();
-            const navIcindeMi = nav.contains(link) && !link.classList.contains("nav-giris") && !link.classList.contains("nav-marka");
+            const butonMu = link.classList.contains("buton") || link.classList.contains("nav-giris");
+            if (butonMu) {
+                butonGenisletmeGecisi(link, hedef);
+                return;
+            }
+            const navIcindeMi = nav.contains(link) && !link.classList.contains("nav-marka");
             sayfaGecisiBaslat(hedef, navIcindeMi ? link : null);
         });
     })();
