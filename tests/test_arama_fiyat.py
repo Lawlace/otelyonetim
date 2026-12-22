@@ -10,7 +10,6 @@ def test_standart_konaklama_fiyat_hesabi():
 
 
 def test_sinir_deger_6_gece_indirimsiz_7_gece_indirimli():
-    # Sinir Deger Analizi: 6 gece -> indirimsiz, 7 gece -> %10 indirimli
     alti_gece = konaklama_hesapla("2026-12-10", "2026-12-16", 1000.0)
     assert alti_gece["gece_sayisi"] == 6
     assert alti_gece["indirim_uygulandi"] is False
@@ -50,17 +49,14 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
         },
     )
 
-    # Oda 1 (101): Rezerve edilecek
     client.post(
         "/oda-ekle",
         data={"oda_no": "101", "tip": "Standart Oda", "kapasite": "2", "gecelik_fiyat": "1000"},
     )
-    # Oda 2 (102): Bakima alinacak
     client.post(
         "/oda-ekle",
         data={"oda_no": "102", "tip": "Aile Odası", "kapasite": "2", "gecelik_fiyat": "2000"},
     )
-    # Oda 3 (103): Musait kalacak
     client.post(
         "/oda-ekle",
         data={"oda_no": "103", "tip": "Suit Oda", "kapasite": "4", "gecelik_fiyat": "3000"},

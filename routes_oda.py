@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect
 from db import baglan
 
-# Oda yönetimi rotaları: /odalar, /oda-ekle, /oda-guncelle/<id>
+
 bp_oda = Blueprint("oda", __name__)
 
 VARSAYILAN_ODA_TIPLERI = ("Standart Oda", "Aile Odası", "Suit Oda")
