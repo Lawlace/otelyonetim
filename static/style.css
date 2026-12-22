@@ -522,18 +522,19 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .oda-kart {
-    background-color: rgba(40, 31, 9, 0.82);
-    border: 1px solid rgba(130, 94, 0, 0.6);
+    background-color: rgba(40, 31, 9, 0.72);
+    border: none;
     border-radius: 4px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.15s ease, border-color 0.2s ease;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.22s ease;
 }
 
 .oda-kart:hover {
-    transform: translateY(-3px);
-    border-color: var(--altin-acik);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
 }
 
 .oda-kart img {
@@ -541,7 +542,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     height: 230px;
     object-fit: cover;
     display: block;
-    border-bottom: 2px solid var(--altin-orta);
+    border-bottom: none;
 }
 
 .oda-kart-govde {
