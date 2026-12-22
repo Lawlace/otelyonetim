@@ -114,8 +114,8 @@ nav a {
     max-width: 1140px;
     margin: 26px auto;
     padding: 28px;
-    background-color: rgba(30, 23, 10, 0.90);
-    backdrop-filter: blur(8px);
+    background-color: rgba(24, 18, 7, 0.72);
+    backdrop-filter: blur(10px);
     border-radius: 14px;
     border: 1px solid var(--kenarlik-kahve);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -203,9 +203,9 @@ input:focus, select:focus, textarea:focus {
 button, input[type="submit"], .buton {
     display: inline-block;
     padding: 9px 18px;
-    background-color: var(--yesil-ana);
+    background-color: var(--altin-orta);
     color: #ffffff;
-    border: 1px solid var(--yesil-acik);
+    border: 1px solid var(--altin-acik);
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
@@ -215,8 +215,8 @@ button, input[type="submit"], .buton {
 }
 
 button:hover, input[type="submit"]:hover, .buton:hover {
-    background-color: var(--yesil-koyu);
-    color: var(--yesil-acik);
+    background-color: var(--altin-koyu);
+    color: var(--altin-acik);
 }
 
 .buton-altin {
@@ -259,7 +259,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 
 /* Anasayfa Hero */
 .hero {
-    background: linear-gradient(135deg, var(--altin-koyu) 0%, #261D08 60%, var(--yesil-koyu) 100%);
+    background: linear-gradient(135deg, rgba(79, 61, 16, 0.84) 0%, rgba(38, 29, 8, 0.80) 60%, rgba(16, 79, 40, 0.82) 100%);
     color: var(--metin-acik);
     padding: 32px 28px;
     border-radius: 12px;
@@ -300,7 +300,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 /* Hizli Erisim Menusu - Tek Tip Kahverengi Palet */
 .hizli-erisim-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
     gap: 16px;
     margin-bottom: 32px;
 }
@@ -310,7 +310,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     flex-direction: column;
     gap: 10px;
     text-decoration: none;
-    background: linear-gradient(180deg, var(--kart-kahve) 0%, #21190A 100%);
+    background: linear-gradient(180deg, rgba(40, 31, 14, 0.82) 0%, rgba(33, 25, 10, 0.85) 100%);
     border: 1px solid var(--altin-orta);
     border-top: 4px solid var(--altin-acik);
     border-radius: 10px;
@@ -363,7 +363,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .oda-kart {
-    background-color: var(--kart-kahve);
+    background-color: rgba(40, 31, 14, 0.84);
     border: 1px solid var(--kenarlik-kahve);
     border-radius: 12px;
     overflow: hidden;
@@ -436,6 +436,10 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     .icerik {
         margin: 12px;
         padding: 18px;
+    }
+
+    .hizli-erisim-grid {
+        grid-template-columns: 1fr;
     }
 
     nav {
