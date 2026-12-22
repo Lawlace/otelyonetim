@@ -1,18 +1,14 @@
 :root {
+    --altin-en-koyu: #1A1405;
     --altin-koyu: #4F3D10;
     --altin-orta: #825E00;
     --altin-acik: #E8C15D;
-    --yesil-ana: #008231;
-    --yesil-koyu: #104F28;
-    --yesil-acik: #5DE892;
+    --altin-krem: #F7E5B2;
 
-    --zemin-koyu: #141007;
-    --yuzey-koyu: #1E170A;
-    --kart-kahve: #281F0E;
-    --kart-kahve-hover: #332813;
-    --metin-acik: #F3ECD8;
-    --metin-soluk: #C9BD9E;
-    --kenarlik-kahve: #5C4716;
+    --yuzey-koyu: rgba(26, 20, 5, 0.67);
+    --kart-kahve: rgba(44, 34, 11, 0.77);
+    --kart-kahve-hover: rgba(79, 61, 16, 0.85);
+    --metin-soluk: #D7C696;
 }
 
 * {
@@ -23,21 +19,21 @@ body {
     font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #141910;
+    background-color: var(--altin-en-koyu);
     background-image:
-        linear-gradient(180deg, rgba(16, 79, 40, 0.78) 0%, rgba(0, 130, 49, 0.45) 30%, rgba(79, 61, 16, 0.74) 70%, rgba(130, 94, 0, 0.70) 100%),
+        linear-gradient(180deg, rgba(26, 20, 5, 0.62) 0%, rgba(79, 61, 16, 0.66) 55%, rgba(26, 20, 5, 0.86) 100%),
         url("images/arkaplan.jpg");
     background-blend-mode: multiply, normal;
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
-    color: var(--metin-acik);
+    color: var(--altin-krem);
     line-height: 1.6;
     min-height: 100vh;
 }
 
 nav {
-    background: linear-gradient(90deg, var(--altin-koyu) 0%, #2A2009 60%, #1F1807 100%);
+    background: linear-gradient(90deg, var(--altin-koyu) 0%, #2F2409 55%, var(--altin-en-koyu) 100%);
     padding: 13px 26px;
     display: flex;
     flex-wrap: wrap;
@@ -74,7 +70,7 @@ nav {
 }
 
 nav a {
-    color: var(--metin-acik);
+    color: var(--altin-krem);
     text-decoration: none;
     padding: 6px 12px;
     border-radius: 6px;
@@ -89,9 +85,9 @@ nav a {
 }
 
 .nav-linkler a.aktif {
-    background-color: rgba(16, 79, 40, 0.78);
-    color: var(--yesil-acik);
-    border-bottom: 2px solid var(--yesil-acik);
+    background-color: rgba(130, 94, 0, 0.45);
+    color: var(--altin-acik);
+    border-bottom: 2px solid var(--altin-acik);
 }
 
 .nav-sag {
@@ -101,30 +97,30 @@ nav a {
 }
 
 .nav-kullanici {
-    color: var(--yesil-acik);
+    color: var(--altin-acik);
     font-size: 0.9rem;
     font-weight: 600;
 }
 
 .nav-giris {
     background-color: var(--altin-acik);
-    color: #1A1406;
+    color: var(--altin-en-koyu);
     font-weight: 700;
 }
 
 .nav-giris:hover {
-    background-color: #f4d57b;
-    color: #1A1406;
+    background-color: var(--altin-krem);
+    color: var(--altin-en-koyu);
 }
 
 .icerik {
     max-width: 1140px;
     margin: 26px auto;
     padding: 28px;
-    background-color: rgba(24, 18, 7, 0.67);
+    background-color: var(--yuzey-koyu);
     backdrop-filter: blur(10px);
     border-radius: 14px;
-    border: 1px solid var(--kenarlik-kahve);
+    border: 1px solid var(--altin-koyu);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     min-height: calc(100vh - 150px);
 }
@@ -142,24 +138,24 @@ h1 {
 }
 
 a {
-    color: var(--yesil-acik);
+    color: var(--altin-acik);
 }
 
 a:hover {
-    color: var(--altin-acik);
+    color: var(--altin-krem);
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin: 14px 0 20px 0;
-    background-color: rgba(40, 31, 14, 0.77);
+    background-color: var(--kart-kahve);
     border-radius: 8px;
     overflow: hidden;
 }
 
 table, th, td {
-    border: 1px solid var(--kenarlik-kahve);
+    border: 1px solid var(--altin-koyu);
     padding: 10px 12px;
     text-align: left;
 }
@@ -172,7 +168,7 @@ th {
 }
 
 tbody tr:nth-child(even) {
-    background-color: rgba(30, 23, 10, 0.72);
+    background-color: rgba(26, 20, 5, 0.65);
 }
 
 tbody tr:hover {
@@ -198,15 +194,15 @@ input, select, textarea {
     font-size: 14px;
     width: 100%;
     max-width: 380px;
-    background-color: #151006;
-    color: var(--metin-acik);
+    background-color: rgba(26, 20, 5, 0.9);
+    color: var(--altin-krem);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--yesil-acik);
-    box-shadow: 0 0 0 3px rgba(93, 232, 146, 0.22);
+    border-color: var(--altin-acik);
+    box-shadow: 0 0 0 3px rgba(232, 193, 93, 0.25);
 }
 
 button, input[type="submit"], .buton {
@@ -214,14 +210,14 @@ button, input[type="submit"], .buton {
     display: inline-block;
     padding: 9px 18px;
     background-color: var(--altin-orta);
-    color: #ffffff;
+    color: var(--altin-krem);
     border: 1px solid var(--altin-acik);
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button:hover, input[type="submit"]:hover, .buton:hover {
@@ -230,23 +226,23 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .buton-altin {
-    background-color: var(--altin-orta);
-    border-color: var(--altin-acik);
-    color: #ffffff;
+    background-color: var(--altin-acik);
+    border-color: var(--altin-krem);
+    color: var(--altin-en-koyu);
 }
 
 .buton-altin:hover {
-    background-color: var(--altin-koyu);
-    color: var(--altin-acik);
+    background-color: var(--altin-krem);
+    color: var(--altin-en-koyu);
 }
 
 .uyari {
     padding: 12px 16px;
     margin: 14px 0;
     border-radius: 8px;
-    border: 1px solid var(--kenarlik-kahve);
+    border: 1px solid var(--altin-koyu);
     background-color: var(--kart-kahve);
-    color: var(--metin-acik);
+    color: var(--altin-krem);
 }
 
 .uyari-hata {
@@ -256,22 +252,23 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .uyari-basari {
-    border-color: var(--yesil-ana);
-    background-color: #10331C;
-    color: var(--yesil-acik);
+    border-color: var(--altin-acik);
+    border-left: 4px solid var(--altin-acik);
+    background-color: rgba(79, 61, 16, 0.85);
+    color: var(--altin-krem);
 }
 
 .uyari-bilgi {
     border-color: var(--altin-orta);
-    border-left: 4px solid var(--yesil-ana);
-    background-color: #2A200B;
-    color: var(--altin-acik);
+    border-left: 4px solid var(--altin-acik);
+    background-color: rgba(44, 34, 11, 0.85);
+    color: var(--altin-krem);
 }
 
 /* Anasayfa Hero */
 .hero {
-    background: linear-gradient(135deg, rgba(79, 61, 16, 0.79) 0%, rgba(38, 29, 8, 0.75) 65%, rgba(45, 34, 10, 0.79) 100%);
-    color: var(--metin-acik);
+    background: linear-gradient(135deg, rgba(79, 61, 16, 0.79) 0%, rgba(36, 28, 7, 0.75) 60%, rgba(130, 94, 0, 0.72) 100%);
+    color: var(--altin-krem);
     padding: 32px 28px;
     border-radius: 12px;
     border: 1px solid var(--altin-orta);
@@ -288,7 +285,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .hero p {
-    color: var(--metin-acik);
+    color: var(--altin-krem);
     max-width: 680px;
     margin: 0 0 18px 0;
 }
@@ -305,10 +302,10 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     justify-content: space-between;
     margin: 26px 0 14px 0;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--kenarlik-kahve);
+    border-bottom: 1px solid var(--altin-koyu);
 }
 
-/* Hizli Erisim Menusu - Tek Tip Kahverengi Palet */
+/* Hizli Erisim Menusu */
 .hizli-erisim-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(220px, 1fr));
@@ -321,7 +318,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     flex-direction: column;
     gap: 10px;
     text-decoration: none;
-    background: linear-gradient(180deg, rgba(40, 31, 14, 0.77) 0%, rgba(33, 25, 10, 0.80) 100%);
+    background: linear-gradient(180deg, rgba(44, 34, 11, 0.77) 0%, rgba(26, 20, 5, 0.80) 100%);
     border: 1px solid var(--altin-orta);
     border-top: 4px solid var(--altin-acik);
     border-radius: 10px;
@@ -331,7 +328,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 
 .hizli-kart:hover {
     transform: translateY(-3px);
-    background: linear-gradient(180deg, var(--kart-kahve-hover) 0%, var(--altin-koyu) 100%);
+    background: linear-gradient(180deg, var(--kart-kahve-hover) 0%, rgba(44, 34, 11, 0.90) 100%);
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
 }
 
@@ -356,9 +353,9 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .hizli-kart:hover .hizli-ikon {
-    background-color: var(--yesil-koyu);
-    border-color: var(--yesil-ana);
-    color: var(--yesil-acik);
+    background-color: var(--altin-orta);
+    border-color: var(--altin-acik);
+    color: var(--altin-krem);
 }
 
 .hizli-kart h3 {
@@ -381,14 +378,14 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .oda-kart {
-    background-color: rgba(40, 31, 14, 0.79);
-    border: 1px solid var(--kenarlik-kahve);
+    background-color: rgba(44, 34, 11, 0.79);
+    border: 1px solid var(--altin-koyu);
     border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .oda-kart:hover {
@@ -432,15 +429,15 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     font-size: 0.78rem;
     font-weight: 700;
     margin-bottom: 8px;
-    background-color: var(--yesil-koyu);
-    color: var(--yesil-acik);
-    border: 1px solid var(--yesil-ana);
-}
-
-.rozet-altin {
     background-color: var(--altin-koyu);
     color: var(--altin-acik);
     border: 1px solid var(--altin-orta);
+}
+
+.rozet-altin {
+    background-color: var(--altin-orta);
+    color: var(--altin-krem);
+    border: 1px solid var(--altin-acik);
 }
 
 .rozet-hata {
