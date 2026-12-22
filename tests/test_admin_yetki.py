@@ -89,6 +89,7 @@ def test_admin_paneli_ozet_kartlari_ve_varsayilan_oda_tipleri(admin_client):
     assert "Standart Oda" in html
     assert "Aile Odası" in html
     assert "Lüks Oda" in html
+    assert "Varsayılan Kapasite" not in html
 
 
 def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
@@ -96,7 +97,6 @@ def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
         "/admin/oda-tipi-ekle",
         data={
             "ad": "Panoramik Süit",
-            "varsayilan_kapasite": "5",
             "aciklama": "Panoramik manzaralı özel süit",
         },
         follow_redirects=True,
