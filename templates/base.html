@@ -47,7 +47,8 @@
         <span class="nav-cizgi-takip" id="navCizgiTakip" aria-hidden="true"></span>
     </nav>
 
-    <main class="icerik">
+    {% set tek_form_sayfa = request.path in ('/giris', '/sifremi-unuttum', '/kullanici-ekle', '/oda-ekle', '/rezervasyon-ekle') or request.path.startswith('/oda-guncelle/') %}
+    <main class="icerik{% if tek_form_sayfa %} form-sayfasi{% endif %}">
         {% block icerik %}{% endblock %}
     </main>
 
