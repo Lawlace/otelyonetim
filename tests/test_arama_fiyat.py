@@ -59,7 +59,7 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
     )
     client.post(
         "/oda-ekle",
-        data={"oda_no": "103", "tip": "Suit Oda", "kapasite": "4", "gecelik_fiyat": "3000"},
+        data={"oda_no": "103", "tip": "Lüks Oda", "kapasite": "4", "gecelik_fiyat": "3000"},
     )
 
     client.post("/oda-durum/2")

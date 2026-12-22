@@ -6,7 +6,7 @@ def test_ana_sayfa_aciliyor(client):
     assert "Hızlı Erişim Menüsü" in html
     assert "Standart Oda" in html
     assert "Aile Odası" in html
-    assert "Suit Oda" in html
+    assert "Lüks Oda" in html
     assert "standart-oda.webp" in html
 
 

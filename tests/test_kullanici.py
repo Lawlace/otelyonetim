@@ -58,8 +58,8 @@ def test_sifremi_unuttum_sayfasi_sifreyi_gunceller(client):
     assert eski_giris.status_code == 401
 
     yeni_giris = client.post("/giris", data={"eposta": "mehmet@ornek.com", "sifre": "yeni456"})
-    assert yeni_giris.status_code == 200
-    assert "Giriş başarılı" in yeni_giris.get_data(as_text=True)
+    assert yeni_giris.status_code == 302
+    assert yeni_giris.headers["Location"].endswith("/")
 
 
 def test_kullanici_silme(client):

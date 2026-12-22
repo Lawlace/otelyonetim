@@ -25,8 +25,8 @@ def test_varsayilan_admin_girisi_rol_oturumu_ve_cikis(anon_client):
         "/giris",
         data={"eposta": "admin@otel.com", "sifre": "admin123"},
     )
-    assert giris_yanit.status_code == 200
-    assert "Giriş başarılı" in giris_yanit.get_data(as_text=True)
+    assert giris_yanit.status_code == 302
+    assert giris_yanit.headers["Location"].endswith("/admin")
 
     with anon_client.session_transaction() as oturum:
         assert oturum.get("rol") == "admin"
@@ -88,7 +88,7 @@ def test_admin_paneli_ozet_kartlari_ve_varsayilan_oda_tipleri(admin_client):
     assert "Toplam Beklenen Gelir" in html
     assert "Standart Oda" in html
     assert "Aile Odası" in html
-    assert "Suit Oda" in html
+    assert "Lüks Oda" in html
 
 
 def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
