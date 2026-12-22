@@ -76,12 +76,13 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
     )
 
     client.post("/oda-durum/2")
+    with client.session_transaction() as oturum:
+        oturum["kullanici_id"] = 1
     giris = _gun(2)
     cikis = _gun(5)
     client.post(
         "/rezervasyon-ekle",
         data={
-            "kullanici_id": "1",
             "oda_id": "1",
             "telefon": "05550001122",
             "giris_tarihi": giris,
@@ -124,11 +125,12 @@ def test_rapor_sayfasi_acilir_ve_dogru_hesaplar(client):
         data={"oda_no": "202", "tip": "Aile Odası", "kapasite": "3", "gecelik_fiyat": "2000"},
     )
     client.post("/oda-durum/2")
+    with client.session_transaction() as oturum:
+        oturum["kullanici_id"] = 1
 
     client.post(
         "/rezervasyon-ekle",
         data={
-            "kullanici_id": "1",
             "oda_id": "1",
             "telefon": "05559998877",
             "giris_tarihi": _gun(2),

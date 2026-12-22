@@ -7,12 +7,13 @@ def _gun(fark):
     return (date.today() + timedelta(days=fark)).isoformat()
 
 
-def _ornek_veri_ekle():
+def _ornek_veri_ekle(client):
     baglanti = sqlite3.connect(flask_app.config["DATABASE"])
-    baglanti.execute(
+    imlec = baglanti.execute(
         "INSERT INTO kullanicilar (ad_soyad, eposta, telefon, sifre) VALUES (?, ?, ?, ?)",
         ("Uğur Doğan", "ugur@ornek.com", "05551112233", "1234"),
     )
+    kullanici_id = imlec.lastrowid
     baglanti.execute(
         "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
         ("101", "Standart Oda", 2, 1500.0, "Müsait"),
@@ -24,10 +25,13 @@ def _ornek_veri_ekle():
     baglanti.commit()
     baglanti.close()
 
+    with client.session_transaction() as oturum:
+        oturum["kullanici_id"] = kullanici_id
+        oturum["kullanici_ad"] = "Uğur Doğan"
+
 
 def _gecerli_rezervasyon_verisi(oda_id="1", giris=None, cikis=None):
     return {
-        "kullanici_id": "1",
         "oda_id": oda_id,
         "telefon": "05551112233",
         "giris_tarihi": giris or _gun(1),
@@ -45,7 +49,7 @@ def test_rezervasyonlar_ve_ekle_sayfalari_aciliyor(client):
 
 
 def test_uygun_odaya_rezervasyon_olusturma(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
     yanit = client.post(
         "/rezervasyon-ekle",
         data=_gecerli_rezervasyon_verisi(),
@@ -59,7 +63,7 @@ def test_uygun_odaya_rezervasyon_olusturma(client):
 
 
 def test_cakisan_tarihte_rezervasyon_reddedilir(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
     client.post(
         "/rezervasyon-ekle",
         data=_gecerli_rezervasyon_verisi(giris=_gun(10), cikis=_gun(15)),
@@ -77,7 +81,7 @@ def test_cakisan_tarihte_rezervasyon_reddedilir(client):
 
 
 def test_kapasite_asimi_veya_bakimdaki_oda_reddedilir(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
 
     kapasite_veri = _gecerli_rezervasyon_verisi(giris=_gun(20), cikis=_gun(22))
     kapasite_veri["kisi_sayisi"] = "5"
@@ -94,7 +98,7 @@ def test_kapasite_asimi_veya_bakimdaki_oda_reddedilir(client):
 
 
 def test_gecersiz_tc_veya_telefon_uzunlugu_reddedilir(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
 
     kisa_tc = _gecerli_rezervasyon_verisi(giris=_gun(30), cikis=_gun(32))
     kisa_tc["tc_no"] = ["1234567890", "23456789012"]
@@ -110,7 +114,7 @@ def test_gecersiz_tc_veya_telefon_uzunlugu_reddedilir(client):
 
 
 def test_gecmis_tarihe_rezervasyon_reddedilir(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
     gecmis_veri = _gecerli_rezervasyon_verisi(giris=_gun(-2), cikis=_gun(2))
     yanit = client.post("/rezervasyon-ekle", data=gecmis_veri)
     assert yanit.status_code == 400
@@ -118,7 +122,7 @@ def test_gecmis_tarihe_rezervasyon_reddedilir(client):
 
 
 def test_rezervasyon_detay_sayfasi_ve_iptal_islemi(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
     client.post(
         "/rezervasyon-ekle",
         data=_gecerli_rezervasyon_verisi(giris=_gun(40), cikis=_gun(42)),
@@ -142,7 +146,7 @@ def test_rezervasyon_detay_sayfasi_ve_iptal_islemi(client):
 
 
 def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):
-    _ornek_veri_ekle()
+    _ornek_veri_ekle(client)
 
     client.post(
         "/rezervasyon-ekle",
