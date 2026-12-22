@@ -80,16 +80,20 @@ def init_db(db_yolu="otel.db"):
             "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
         )
 
-    baglanti.execute(
+    varsayilan_adminler = [
+        ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
+        ("Caner Balım", "cnrblm@usr.aku.edu.tr", "+90 506 903 07 28", "caner123", "admin"),
+    ]
+    baglanti.executemany(
         """
         INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
         VALUES (?, ?, ?, ?, ?)
         """,
-        ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
+        varsayilan_adminler,
     )
-    baglanti.execute(
+    baglanti.executemany(
         "UPDATE kullanicilar SET rol = 'admin' WHERE eposta = ?",
-        ("admin@otel.com",),
+        [(a[1],) for a in varsayilan_adminler],
     )
 
     oda_tipi_sayisi = baglanti.execute("SELECT COUNT(*) FROM oda_tipleri").fetchone()[0]
