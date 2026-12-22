@@ -39,6 +39,7 @@
             <a class="nav-giris" href="/giris">Giriş Yap</a>
             {% endif %}
         </div>
+        <span class="nav-cizgi-takip" id="navCizgiTakip" aria-hidden="true"></span>
     </nav>
 
     <main class="icerik">
@@ -49,5 +50,91 @@
         <div class="alt-bilgi-marka">Otel Rezervasyon Yönetim Sistemi</div>
         <div>Konfor, Dinginlik ve Eksiksiz Rezervasyon Yönetimi</div>
     </footer>
+
+    <script>
+    (function () {
+        const nav = document.querySelector(".ust-menu");
+        const takip = document.getElementById("navCizgiTakip");
+        if (!nav || !takip) return;
+
+        const linkler = nav.querySelectorAll(".nav-grup a:not(.nav-giris)");
+        const aktifLink = nav.querySelector(".nav-grup a.aktif");
+
+        function konumHesapla(el) {
+            const navRect = nav.getBoundingClientRect();
+            const elRect = el.getBoundingClientRect();
+            return {
+                left: elRect.left - navRect.left + 8,
+                width: Math.max(16, elRect.width - 16)
+            };
+        }
+
+        function cizgiAyarla(el, animasyonsuz) {
+            if (!el) {
+                takip.style.opacity = "0";
+                return;
+            }
+            const k = konumHesapla(el);
+            if (animasyonsuz) {
+                takip.style.transition = "none";
+            }
+            takip.style.left = k.left + "px";
+            takip.style.width = k.width + "px";
+            takip.style.opacity = "1";
+            if (animasyonsuz) {
+                takip.offsetHeight;
+                takip.style.transition = "";
+            }
+        }
+
+        nav.classList.add("js-takip-aktif");
+
+        const oncekiStr = sessionStorage.getItem("navOncekiKonum");
+        if (aktifLink && oncekiStr) {
+            try {
+                const onceki = JSON.parse(oncekiStr);
+                takip.style.transition = "none";
+                takip.style.left = onceki.left + "px";
+                takip.style.width = onceki.width + "px";
+                takip.style.opacity = "1";
+                takip.offsetHeight;
+                takip.style.transition = "";
+                requestAnimationFrame(function () {
+                    cizgiAyarla(aktifLink, false);
+                });
+            } catch (e) {
+                cizgiAyarla(aktifLink, true);
+            }
+            sessionStorage.removeItem("navOncekiKonum");
+        } else {
+            cizgiAyarla(aktifLink, true);
+        }
+
+        window.addEventListener("resize", function () {
+            cizgiAyarla(nav.querySelector(".nav-grup a.aktif"), true);
+        });
+
+        linkler.forEach(function (link) {
+            link.addEventListener("click", function (e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                const hedef = link.getAttribute("href");
+                if (!hedef || hedef === window.location.pathname) return;
+
+                e.preventDefault();
+                if (aktifLink) {
+                    sessionStorage.setItem("navOncekiKonum", JSON.stringify(konumHesapla(aktifLink)));
+                    aktifLink.classList.remove("aktif");
+                }
+                link.classList.add("aktif", "tiklandi");
+                nav.classList.add("nav-gecis");
+                cizgiAyarla(link, false);
+
+                setTimeout(function () {
+                    window.location.href = hedef;
+                }, 220);
+            });
+        });
+    })();
+    </script>
 </body>
 </html>
