@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from flask import Blueprint, render_template, request
 from db import baglan
 
@@ -87,6 +87,11 @@ def musait_odalar():
             )
 
         try:
+            giris_tarihi = datetime.strptime(giris_str, "%Y-%m-%d").date()
+            if giris_tarihi < date.today():
+                raise ValueError(
+                    "Geçmiş bir tarih için müsaitlik sorgulanamaz. Lütfen bugün veya ileri bir giriş tarihi seçin."
+                )
             konaklama_hesapla(giris_str, cikis_str, 100)
         except ValueError as err:
             return (

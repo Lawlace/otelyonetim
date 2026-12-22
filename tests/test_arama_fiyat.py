@@ -1,5 +1,10 @@
 import pytest
+from datetime import date, timedelta
 from routes_arama_fiyat import konaklama_hesapla
+
+
+def _gun(fark):
+    return (date.today() + timedelta(days=fark)).isoformat()
 
 
 def test_standart_konaklama_fiyat_hesabi():
@@ -32,10 +37,18 @@ def test_cikis_tarihi_giris_tarihinden_kucuk_esit_hatasi(client):
         konaklama_hesapla("2026-12-20", "2026-12-22", 0)
 
     yanit = client.get(
-        "/musait-odalar?giris_tarihi=2026-12-22&cikis_tarihi=2026-12-20&kisi_sayisi=2"
+        f"/musait-odalar?giris_tarihi={_gun(5)}&cikis_tarihi={_gun(3)}&kisi_sayisi=2"
     )
     assert yanit.status_code == 400
     assert "Çıkış tarihi giriş tarihinden sonra olmalıdır" in yanit.get_data(as_text=True)
+
+
+def test_gecmis_tarihte_musait_oda_sorgusu_reddedilir(client):
+    yanit = client.get(
+        f"/musait-odalar?giris_tarihi={_gun(-2)}&cikis_tarihi={_gun(2)}&kisi_sayisi=2"
+    )
+    assert yanit.status_code == 400
+    assert "Geçmiş bir tarih için müsaitlik sorgulanamaz" in yanit.get_data(as_text=True)
 
 
 def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
@@ -63,14 +76,17 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
     )
 
     client.post("/oda-durum/2")
+    with client.session_transaction() as oturum:
+        oturum["kullanici_id"] = 1
+    giris = _gun(2)
+    cikis = _gun(5)
     client.post(
         "/rezervasyon-ekle",
         data={
-            "kullanici_id": "1",
             "oda_id": "1",
             "telefon": "05550001122",
-            "giris_tarihi": "2026-12-20",
-            "cikis_tarihi": "2026-12-23",
+            "giris_tarihi": giris,
+            "cikis_tarihi": cikis,
             "kisi_sayisi": "2",
             "tc_no": ["12345678901", "23456789012"],
             "ad": ["Test", "Misafir"],
@@ -79,7 +95,7 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
     )
 
     yanit = client.get(
-        "/musait-odalar?giris_tarihi=2026-12-20&cikis_tarihi=2026-12-23&kisi_sayisi=2"
+        f"/musait-odalar?giris_tarihi={giris}&cikis_tarihi={cikis}&kisi_sayisi=2"
     )
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
@@ -109,15 +125,16 @@ def test_rapor_sayfasi_acilir_ve_dogru_hesaplar(client):
         data={"oda_no": "202", "tip": "Aile Odası", "kapasite": "3", "gecelik_fiyat": "2000"},
     )
     client.post("/oda-durum/2")
+    with client.session_transaction() as oturum:
+        oturum["kullanici_id"] = 1
 
     client.post(
         "/rezervasyon-ekle",
         data={
-            "kullanici_id": "1",
             "oda_id": "1",
             "telefon": "05559998877",
-            "giris_tarihi": "2026-12-20",
-            "cikis_tarihi": "2026-12-23",
+            "giris_tarihi": _gun(2),
+            "cikis_tarihi": _gun(5),
             "kisi_sayisi": "2",
             "tc_no": ["12345678901", "23456789012"],
             "ad": ["Rapor", "Misafir"],

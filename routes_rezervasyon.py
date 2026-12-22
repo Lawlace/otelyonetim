@@ -1,6 +1,6 @@
 import re
-from datetime import datetime
-from flask import Blueprint, render_template, request, redirect
+from datetime import datetime, date
+from flask import Blueprint, render_template, request, redirect, session
 from db import baglan
 
 
@@ -76,12 +76,23 @@ def rezervasyon_listesi():
             r.toplam_fiyat,
             r.telefon,
             r.durum,
-            k.ad_soyad AS misafir_ad,
-            k.eposta AS misafir_eposta,
+            COALESCE(
+                (
+                    SELECT GROUP_CONCAT(ad || ' ' || soyad, ', ')
+                    FROM (
+                        SELECT ad, soyad
+                        FROM rezervasyon_misafirleri
+                        WHERE rezervasyon_id = r.id
+                        ORDER BY id
+                    )
+                ),
+                k.ad_soyad,
+                '-'
+            ) AS misafir_ad,
             o.oda_no,
             o.tip AS oda_tip
         FROM rezervasyonlar r
-        JOIN kullanicilar k ON r.kullanici_id = k.id
+        LEFT JOIN kullanicilar k ON r.kullanici_id = k.id
         JOIN odalar o ON r.oda_id = o.id
         ORDER BY r.id DESC
         """
@@ -90,22 +101,17 @@ def rezervasyon_listesi():
     return render_template("rezervasyonlar.html", rezervasyonlar=rezervasyonlar)
 
 
-def _form_seceneklerini_getir(baglanti):
-    kullanicilar = baglanti.execute(
-        "SELECT id, ad_soyad, eposta FROM kullanicilar ORDER BY ad_soyad"
-    ).fetchall()
-    odalar = baglanti.execute(
+def _odalar_seceneklerini_getir(baglanti):
+    return baglanti.execute(
         "SELECT id, oda_no, tip, kapasite, gecelik_fiyat, durum FROM odalar ORDER BY oda_no"
     ).fetchall()
-    return kullanicilar, odalar
 
 
-def _hata_yaniti(baglanti, kullanicilar, odalar, mesaj):
+def _hata_yaniti(baglanti, odalar, mesaj):
     baglanti.close()
     return (
         render_template(
             "rezervasyon_ekle.html",
-            kullanicilar=kullanicilar,
             odalar=odalar,
             hata=mesaj,
         ),
@@ -117,34 +123,38 @@ def _hata_yaniti(baglanti, kullanicilar, odalar, mesaj):
 def rezervasyon_ekle():
     baglanti = baglan()
     _rezervasyon_semasi_hazirla(baglanti)
-    kullanicilar, odalar = _form_seceneklerini_getir(baglanti)
+    odalar = _odalar_seceneklerini_getir(baglanti)
 
     if request.method == "POST":
-        kullanici_id_str = request.form.get("kullanici_id", "").strip()
+        oturum_kullanici_id = session.get("kullanici_id")
         oda_id_str = request.form.get("oda_id", "").strip()
         giris_str = request.form.get("giris_tarihi", "").strip()
         cikis_str = request.form.get("cikis_tarihi", "").strip()
         kisi_str = request.form.get("kisi_sayisi", "").strip()
         telefon_raw = request.form.get("telefon", "")
 
+        if not oturum_kullanici_id:
+            return _hata_yaniti(
+                baglanti, odalar, "Aktif kullanıcı oturumu bulunamadı. Lütfen tekrar giriş yapın."
+            )
+
         if (
-            not kullanici_id_str
-            or not oda_id_str
+            not oda_id_str
             or not giris_str
             or not cikis_str
             or not kisi_str
             or not telefon_raw.strip()
         ):
             return _hata_yaniti(
-                baglanti, kullanicilar, odalar, "Lütfen tüm alanları doldurun."
+                baglanti, odalar, "Lütfen tüm alanları doldurun."
             )
 
         telefon, tel_hata = _telefon_dogrula(telefon_raw)
         if tel_hata:
-            return _hata_yaniti(baglanti, kullanicilar, odalar, tel_hata)
+            return _hata_yaniti(baglanti, odalar, tel_hata)
 
         try:
-            kullanici_id = int(kullanici_id_str)
+            kullanici_id = int(oturum_kullanici_id)
             oda_id = int(oda_id_str)
             kisi_sayisi = int(kisi_str)
             giris_tarihi = datetime.strptime(giris_str, "%Y-%m-%d").date()
@@ -152,23 +162,28 @@ def rezervasyon_ekle():
         except ValueError:
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
                 "Geçersiz tarih veya sayısal değer girdiniz.",
+            )
+
+        if giris_tarihi < date.today():
+            return _hata_yaniti(
+                baglanti,
+                odalar,
+                "Geçmiş bir tarihe rezervasyon yapılamaz. Lütfen bugün veya ileri bir giriş tarihi seçin.",
             )
 
         gece_sayisi = (cikis_tarihi - giris_tarihi).days
         if gece_sayisi <= 0:
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
                 "Çıkış tarihi giriş tarihinden sonraki bir gün olmalıdır.",
             )
 
         if kisi_sayisi <= 0:
             return _hata_yaniti(
-                baglanti, kullanicilar, odalar, "Kişi sayısı en az 1 olmalıdır."
+                baglanti, odalar, "Kişi sayısı en az 1 olmalıdır."
             )
 
         kullanici = baglanti.execute(
@@ -178,18 +193,23 @@ def rezervasyon_ekle():
             "SELECT * FROM odalar WHERE id = ?", (oda_id,)
         ).fetchone()
 
-        if kullanici is None or oda is None:
+        if kullanici is None:
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
-                "Seçilen misafir veya oda bulunamadı.",
+                "Açık oturumdaki kullanıcı hesabı bulunamadı. Lütfen tekrar giriş yapın.",
+            )
+
+        if oda is None:
+            return _hata_yaniti(
+                baglanti,
+                odalar,
+                "Seçilen oda bulunamadı.",
             )
 
         if oda["durum"] == "Bakımda":
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
                 "Bakımda olan odaya rezervasyon oluşturulamaz.",
             )
@@ -197,7 +217,6 @@ def rezervasyon_ekle():
         if oda["durum"] == "Dolu":
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
                 "Dolu durumda olan odaya rezervasyon oluşturulamaz.",
             )
@@ -205,14 +224,13 @@ def rezervasyon_ekle():
         if kisi_sayisi > oda["kapasite"]:
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
                 f"Kişi sayısı oda kapasitesini ({oda['kapasite']} kişi) aşamaz.",
             )
 
         misafirler, misafir_hata = _misafirleri_dogrula(request.form, kisi_sayisi)
         if misafir_hata:
-            return _hata_yaniti(baglanti, kullanicilar, odalar, misafir_hata)
+            return _hata_yaniti(baglanti, odalar, misafir_hata)
 
         cakisan = baglanti.execute(
             """
@@ -227,7 +245,6 @@ def rezervasyon_ekle():
         if cakisan:
             return _hata_yaniti(
                 baglanti,
-                kullanicilar,
                 odalar,
                 "Seçilen tarih aralığında bu oda zaten rezerve edilmiş.",
             )
@@ -267,9 +284,7 @@ def rezervasyon_ekle():
         return redirect("/rezervasyonlar")
 
     baglanti.close()
-    return render_template(
-        "rezervasyon_ekle.html", kullanicilar=kullanicilar, odalar=odalar
-    )
+    return render_template("rezervasyon_ekle.html", odalar=odalar)
 
 
 @bp_rezervasyon.get("/rezervasyon/<int:rez_id>")
