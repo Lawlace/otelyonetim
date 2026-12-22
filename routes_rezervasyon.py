@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, date
 from flask import Blueprint, render_template, request, redirect
 from db import baglan
 
@@ -155,6 +155,14 @@ def rezervasyon_ekle():
                 kullanicilar,
                 odalar,
                 "Geçersiz tarih veya sayısal değer girdiniz.",
+            )
+
+        if giris_tarihi < date.today():
+            return _hata_yaniti(
+                baglanti,
+                kullanicilar,
+                odalar,
+                "Geçmiş bir tarihe rezervasyon yapılamaz. Lütfen bugün veya ileri bir giriş tarihi seçin.",
             )
 
         gece_sayisi = (cikis_tarihi - giris_tarihi).days

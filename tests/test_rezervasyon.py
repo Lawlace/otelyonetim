@@ -1,5 +1,10 @@
 import sqlite3
+from datetime import date, timedelta
 from app import app as flask_app
+
+
+def _gun(fark):
+    return (date.today() + timedelta(days=fark)).isoformat()
 
 
 def _ornek_veri_ekle():
@@ -20,13 +25,13 @@ def _ornek_veri_ekle():
     baglanti.close()
 
 
-def _gecerli_rezervasyon_verisi(oda_id="1", giris="2026-06-01", cikis="2026-06-04"):
+def _gecerli_rezervasyon_verisi(oda_id="1", giris=None, cikis=None):
     return {
         "kullanici_id": "1",
         "oda_id": oda_id,
         "telefon": "05551112233",
-        "giris_tarihi": giris,
-        "cikis_tarihi": cikis,
+        "giris_tarihi": giris or _gun(1),
+        "cikis_tarihi": cikis or _gun(4),
         "kisi_sayisi": "2",
         "tc_no": ["12345678901", "23456789012"],
         "ad": ["Ali", "Veli"],
@@ -57,10 +62,10 @@ def test_cakisan_tarihte_rezervasyon_reddedilir(client):
     _ornek_veri_ekle()
     client.post(
         "/rezervasyon-ekle",
-        data=_gecerli_rezervasyon_verisi(giris="2026-06-10", cikis="2026-06-15"),
+        data=_gecerli_rezervasyon_verisi(giris=_gun(10), cikis=_gun(15)),
     )
 
-    cakisan_veri = _gecerli_rezervasyon_verisi(giris="2026-06-12", cikis="2026-06-18")
+    cakisan_veri = _gecerli_rezervasyon_verisi(giris=_gun(12), cikis=_gun(18))
     cakisan_veri["kisi_sayisi"] = "1"
     cakisan_veri["tc_no"] = ["12345678901"]
     cakisan_veri["ad"] = ["Ali"]
@@ -74,14 +79,14 @@ def test_cakisan_tarihte_rezervasyon_reddedilir(client):
 def test_kapasite_asimi_veya_bakimdaki_oda_reddedilir(client):
     _ornek_veri_ekle()
 
-    kapasite_veri = _gecerli_rezervasyon_verisi(giris="2026-07-01", cikis="2026-07-03")
+    kapasite_veri = _gecerli_rezervasyon_verisi(giris=_gun(20), cikis=_gun(22))
     kapasite_veri["kisi_sayisi"] = "5"
     kapasite_asimi = client.post("/rezervasyon-ekle", data=kapasite_veri)
     assert kapasite_asimi.status_code == 400
     assert "kapasitesini" in kapasite_asimi.get_data(as_text=True)
 
     bakim_veri = _gecerli_rezervasyon_verisi(
-        oda_id="2", giris="2026-07-01", cikis="2026-07-03"
+        oda_id="2", giris=_gun(20), cikis=_gun(22)
     )
     bakimda = client.post("/rezervasyon-ekle", data=bakim_veri)
     assert bakimda.status_code == 400
@@ -91,24 +96,32 @@ def test_kapasite_asimi_veya_bakimdaki_oda_reddedilir(client):
 def test_gecersiz_tc_veya_telefon_uzunlugu_reddedilir(client):
     _ornek_veri_ekle()
 
-    kisa_tc = _gecerli_rezervasyon_verisi(giris="2026-09-01", cikis="2026-09-03")
+    kisa_tc = _gecerli_rezervasyon_verisi(giris=_gun(30), cikis=_gun(32))
     kisa_tc["tc_no"] = ["1234567890", "23456789012"]
     yanit_tc = client.post("/rezervasyon-ekle", data=kisa_tc)
     assert yanit_tc.status_code == 400
     assert "11 haneli rakam" in yanit_tc.get_data(as_text=True)
 
-    kisa_tel = _gecerli_rezervasyon_verisi(giris="2026-09-01", cikis="2026-09-03")
+    kisa_tel = _gecerli_rezervasyon_verisi(giris=_gun(30), cikis=_gun(32))
     kisa_tel["telefon"] = "12345"
     yanit_tel = client.post("/rezervasyon-ekle", data=kisa_tel)
     assert yanit_tel.status_code == 400
     assert "10-11 hane" in yanit_tel.get_data(as_text=True)
 
 
+def test_gecmis_tarihe_rezervasyon_reddedilir(client):
+    _ornek_veri_ekle()
+    gecmis_veri = _gecerli_rezervasyon_verisi(giris=_gun(-2), cikis=_gun(2))
+    yanit = client.post("/rezervasyon-ekle", data=gecmis_veri)
+    assert yanit.status_code == 400
+    assert "Geçmiş bir tarihe rezervasyon yapılamaz" in yanit.get_data(as_text=True)
+
+
 def test_rezervasyon_detay_sayfasi_ve_iptal_islemi(client):
     _ornek_veri_ekle()
     client.post(
         "/rezervasyon-ekle",
-        data=_gecerli_rezervasyon_verisi(giris="2026-08-01", cikis="2026-08-03"),
+        data=_gecerli_rezervasyon_verisi(giris=_gun(40), cikis=_gun(42)),
     )
 
     detay = client.get("/rezervasyon/1")
@@ -133,7 +146,7 @@ def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):
 
     client.post(
         "/rezervasyon-ekle",
-        data=_gecerli_rezervasyon_verisi(giris="2026-09-01", cikis="2026-09-04"),
+        data=_gecerli_rezervasyon_verisi(giris=_gun(50), cikis=_gun(53)),
     )
 
     client.post("/rezervasyon-iptal/1")
@@ -147,7 +160,7 @@ def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):
     assert olmayan_giris.status_code == 404
 
     client.post("/oda-durum/1", data={"durum": "Dolu"})
-    dolu_veri = _gecerli_rezervasyon_verisi(giris="2026-09-10", cikis="2026-09-12")
+    dolu_veri = _gecerli_rezervasyon_verisi(giris=_gun(60), cikis=_gun(62))
     dolu_veri["kisi_sayisi"] = "1"
     dolu_veri["tc_no"] = ["12345678901"]
     dolu_veri["ad"] = ["Ali"]
@@ -155,4 +168,3 @@ def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):
     dolu_oda_rez = client.post("/rezervasyon-ekle", data=dolu_veri)
     assert dolu_oda_rez.status_code == 400
     assert "Dolu durumda olan odaya" in dolu_oda_rez.get_data(as_text=True)
-

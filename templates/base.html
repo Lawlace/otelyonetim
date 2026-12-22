@@ -253,15 +253,52 @@
         function trToIso(tr) {
             const temiz = (tr || "").trim();
             let m = /^(\d{2})[./-](\d{2})[./-](\d{4})$/.exec(temiz);
-            if (m) return m[3] + "-" + m[2] + "-" + m[1];
+            if (m) {
+                const gun = parseInt(m[1], 10);
+                const ay = parseInt(m[2], 10);
+                const yil = parseInt(m[3], 10);
+                const testTarih = new Date(yil, ay - 1, gun);
+                if (
+                    testTarih.getFullYear() !== yil ||
+                    testTarih.getMonth() !== ay - 1 ||
+                    testTarih.getDate() !== gun
+                ) {
+                    return "";
+                }
+                return m[3] + "-" + m[2] + "-" + m[1];
+            }
             if (/^\d{4}-\d{2}-\d{2}$/.test(temiz)) return temiz;
             return "";
         }
+
+        function yerelIsoFormatla(d) {
+            const y = d.getFullYear();
+            const a = String(d.getMonth() + 1).padStart(2, "0");
+            const g = String(d.getDate()).padStart(2, "0");
+            return y + "-" + a + "-" + g;
+        }
+
+        function ertesiGunIso(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+            if (!m) return bugunIso;
+            const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10) + 1);
+            return yerelIsoFormatla(d);
+        }
+
+        const bugun = new Date();
+        const bugunIso = yerelIsoFormatla(bugun);
+        const bugunTr = isoToTr(bugunIso);
+        const yarinIso = ertesiGunIso(bugunIso);
+
+        const tarihKayitlari = [];
 
         document.querySelectorAll('input[type="date"]').forEach(function (orijinal) {
             const ad = orijinal.getAttribute("name");
             const zorunlu = orijinal.hasAttribute("required");
             const baslangicIso = orijinal.value || "";
+            const formEl = orijinal.closest("form");
+
+            orijinal.min = ad === "cikis_tarihi" ? yarinIso : bugunIso;
 
             const kutu = document.createElement("div");
             kutu.className = "tr-tarih-kutu";
@@ -297,7 +334,65 @@
             kutu.appendChild(orijinal);
             kutu.appendChild(ikon);
 
+            const kayit = { ad: ad, formEl: formEl, orijinal: orijinal, gizliIso: gizliIso, gosterge: gosterge };
+            tarihKayitlari.push(kayit);
+
+            function kardesKayitBul(hedefAd) {
+                if (!formEl) return null;
+                return tarihKayitlari.find(function (k) {
+                    return k.formEl === formEl && k.ad === hedefAd;
+                }) || null;
+            }
+
+            function gecerlilikKontrolEt(k) {
+                const deger = k.gosterge.value.trim();
+                const iso = k.gizliIso.value;
+                if (!deger) {
+                    k.gosterge.setCustomValidity("");
+                    return;
+                }
+                if (!iso) {
+                    k.gosterge.setCustomValidity("Lütfen geçerli bir tarihi gg.aa.yyyy formatında girin.");
+                    return;
+                }
+                if (iso < bugunIso) {
+                    k.gosterge.setCustomValidity("Geçmiş bir tarih seçilemez (en erken " + bugunTr + ").");
+                    return;
+                }
+                if (k.ad === "cikis_tarihi") {
+                    const girisKayit = kardesKayitBul("giris_tarihi");
+                    const minCikis = (girisKayit && girisKayit.gizliIso.value >= bugunIso)
+                        ? ertesiGunIso(girisKayit.gizliIso.value)
+                        : yarinIso;
+                    k.orijinal.min = minCikis;
+                    if (girisKayit && girisKayit.gizliIso.value && iso <= girisKayit.gizliIso.value) {
+                        k.gosterge.setCustomValidity("Çıkış tarihi giriş tarihinden sonraki bir gün olmalıdır.");
+                        return;
+                    }
+                }
+                k.gosterge.setCustomValidity("");
+            }
+
+            function girisDegistiYansit() {
+                gecerlilikKontrolEt(kayit);
+                if (ad === "giris_tarihi") {
+                    const cikisKayit = kardesKayitBul("cikis_tarihi");
+                    if (cikisKayit) {
+                        cikisKayit.orijinal.min = (gizliIso.value && gizliIso.value >= bugunIso)
+                            ? ertesiGunIso(gizliIso.value)
+                            : yarinIso;
+                        gecerlilikKontrolEt(cikisKayit);
+                    }
+                }
+            }
+
             function takvimAc() {
+                if (ad === "cikis_tarihi") {
+                    const girisKayit = kardesKayitBul("giris_tarihi");
+                    orijinal.min = (girisKayit && girisKayit.gizliIso.value >= bugunIso)
+                        ? ertesiGunIso(girisKayit.gizliIso.value)
+                        : yarinIso;
+                }
                 if (typeof orijinal.showPicker === "function") {
                     try { orijinal.showPicker(); } catch (err) {}
                 } else {
@@ -311,7 +406,7 @@
             orijinal.addEventListener("change", function () {
                 gizliIso.value = orijinal.value;
                 gosterge.value = isoToTr(orijinal.value);
-                gosterge.setCustomValidity("");
+                girisDegistiYansit();
             });
 
             gosterge.addEventListener("input", function () {
@@ -328,12 +423,8 @@
                 gizliIso.value = iso;
                 if (iso) {
                     orijinal.value = iso;
-                    gosterge.setCustomValidity("");
-                } else if (gosterge.value.length > 0) {
-                    gosterge.setCustomValidity("Lütfen tarihi gg.aa.yyyy formatında girin.");
-                } else {
-                    gosterge.setCustomValidity("");
                 }
+                girisDegistiYansit();
             });
         });
     })();
