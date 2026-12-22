@@ -49,6 +49,7 @@ nav {
 }
 
 .nav-marka {
+    font-family: "Playfair Display", Georgia, serif;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -123,6 +124,7 @@ nav a {
 }
 
 h1, h2, h3 {
+    font-family: "Playfair Display", Georgia, serif;
     color: var(--altin-acik);
     margin-top: 0;
 }
