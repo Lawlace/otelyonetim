@@ -15,4 +15,4 @@ def test_hakkinda_sayfasi_aciliyor(client):
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
     assert "Otel Kuralları" in html
-    assert "7 gece ve üzeri" in html
+    assert "Oda Tipleri" in html
