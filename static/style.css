@@ -5,11 +5,14 @@
     --yesil-ana: #008231;
     --yesil-koyu: #104F28;
     --yesil-acik: #5DE892;
-    --zemin: #f6f7f4;
-    --kart-zemin: #ffffff;
-    --metin: #1f2923;
-    --metin-soluk: #526057;
-    --kenarlik: #dfe4dc;
+
+    --zemin-koyu: #141007;
+    --yuzey-koyu: #1E170A;
+    --kart-kahve: #281F0E;
+    --kart-kahve-hover: #332813;
+    --metin-acik: #F3ECD8;
+    --metin-soluk: #C9BD9E;
+    --kenarlik-kahve: #5C4716;
 }
 
 * {
@@ -20,30 +23,39 @@ body {
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: var(--zemin);
-    color: var(--metin);
+    background: radial-gradient(circle at top, #21190A 0%, var(--zemin-koyu) 70%);
+    color: var(--metin-acik);
     line-height: 1.6;
+    min-height: 100vh;
 }
 
 nav {
-    background: linear-gradient(90deg, var(--yesil-koyu) 0%, var(--altin-koyu) 100%);
-    padding: 14px 24px;
+    background: linear-gradient(90deg, var(--altin-koyu) 0%, #2A2009 55%, var(--yesil-koyu) 100%);
+    padding: 13px 26px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    box-shadow: 0 3px 12px rgba(16, 79, 40, 0.22);
-    border-bottom: 3px solid var(--altin-acik);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    border-bottom: 2px solid var(--altin-acik);
 }
 
 .nav-marka {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     color: var(--altin-acik);
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     letter-spacing: 0.4px;
     text-decoration: none;
-    margin-right: 12px;
+    margin-right: 10px;
+}
+
+.nav-marka svg {
+    color: var(--altin-acik);
+    flex-shrink: 0;
 }
 
 .nav-linkler {
@@ -54,17 +66,17 @@ nav {
 }
 
 nav a {
-    color: #ffffff;
+    color: var(--metin-acik);
     text-decoration: none;
     padding: 6px 12px;
     border-radius: 6px;
-    font-size: 0.94rem;
+    font-size: 0.93rem;
     font-weight: 500;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-linkler a:hover {
-    background-color: rgba(232, 193, 93, 0.2);
+    background-color: rgba(232, 193, 93, 0.16);
     color: var(--altin-acik);
 }
 
@@ -82,73 +94,73 @@ nav a {
 
 .nav-giris {
     background-color: var(--altin-acik);
-    color: var(--altin-koyu);
+    color: #1A1406;
     font-weight: 700;
 }
 
 .nav-giris:hover {
-    background-color: #f3d47e;
-    color: var(--altin-koyu);
+    background-color: #f4d57b;
+    color: #1A1406;
 }
 
 .icerik {
-    max-width: 1120px;
+    max-width: 1140px;
     margin: 26px auto;
     padding: 28px;
-    background-color: var(--kart-zemin);
-    border-radius: 12px;
-    border: 1px solid var(--kenarlik);
-    box-shadow: 0 6px 24px rgba(16, 79, 40, 0.06);
+    background-color: var(--yuzey-koyu);
+    border-radius: 14px;
+    border: 1px solid var(--kenarlik-kahve);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     min-height: calc(100vh - 150px);
 }
 
 h1, h2, h3 {
-    color: var(--yesil-koyu);
+    color: var(--altin-acik);
     margin-top: 0;
 }
 
 h1 {
-    border-bottom: 2px solid var(--altin-acik);
+    border-bottom: 2px solid var(--altin-orta);
     padding-bottom: 10px;
     margin-bottom: 18px;
 }
 
 a {
-    color: var(--yesil-ana);
+    color: var(--yesil-acik);
 }
 
 a:hover {
-    color: var(--altin-orta);
+    color: var(--altin-acik);
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin: 14px 0 20px 0;
-    background-color: #fff;
+    background-color: var(--kart-kahve);
     border-radius: 8px;
     overflow: hidden;
 }
 
 table, th, td {
-    border: 1px solid var(--kenarlik);
+    border: 1px solid var(--kenarlik-kahve);
     padding: 10px 12px;
     text-align: left;
 }
 
 th {
-    background-color: var(--yesil-koyu);
-    color: #ffffff;
+    background-color: var(--altin-koyu);
+    color: var(--altin-acik);
     font-weight: 600;
-    border-bottom: 2px solid var(--altin-acik);
+    border-bottom: 2px solid var(--altin-orta);
 }
 
 tbody tr:nth-child(even) {
-    background-color: #fafbf8;
+    background-color: #221A0B;
 }
 
 tbody tr:hover {
-    background-color: #f2f8f4;
+    background-color: var(--kart-kahve-hover);
 }
 
 form {
@@ -157,27 +169,27 @@ form {
 
 label {
     font-weight: 600;
-    color: var(--altin-koyu);
+    color: var(--altin-acik);
     display: inline-block;
     margin-bottom: 5px;
 }
 
 input, select, textarea {
     padding: 9px 12px;
-    border: 1px solid #c8d0c4;
+    border: 1px solid var(--altin-orta);
     border-radius: 6px;
     font-size: 14px;
     width: 100%;
     max-width: 380px;
-    background-color: #ffffff;
-    color: var(--metin);
+    background-color: #151006;
+    color: var(--metin-acik);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--yesil-ana);
-    box-shadow: 0 0 0 3px rgba(93, 232, 146, 0.25);
+    border-color: var(--altin-acik);
+    box-shadow: 0 0 0 3px rgba(232, 193, 93, 0.22);
 }
 
 button, input[type="submit"], .buton {
@@ -185,7 +197,7 @@ button, input[type="submit"], .buton {
     padding: 9px 18px;
     background-color: var(--yesil-ana);
     color: #ffffff;
-    border: none;
+    border: 1px solid var(--yesil-acik);
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
@@ -196,11 +208,12 @@ button, input[type="submit"], .buton {
 
 button:hover, input[type="submit"]:hover, .buton:hover {
     background-color: var(--yesil-koyu);
-    color: #ffffff;
+    color: var(--yesil-acik);
 }
 
 .buton-altin {
     background-color: var(--altin-orta);
+    border-color: var(--altin-acik);
     color: #ffffff;
 }
 
@@ -213,35 +226,37 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     padding: 12px 16px;
     margin: 14px 0;
     border-radius: 8px;
-    border: 1px solid var(--kenarlik);
-    background-color: #f9faf7;
+    border: 1px solid var(--kenarlik-kahve);
+    background-color: var(--kart-kahve);
+    color: var(--metin-acik);
 }
 
 .uyari-hata {
-    border-color: #d9534f;
-    background-color: #fdf2f2;
-    color: #9e2a2b;
+    border-color: #c94a4a;
+    background-color: #361414;
+    color: #ffd0d0;
 }
 
 .uyari-basari {
     border-color: var(--yesil-ana);
-    background-color: #eefbf3;
-    color: var(--yesil-koyu);
+    background-color: #10331C;
+    color: var(--yesil-acik);
 }
 
 .uyari-bilgi {
-    border-color: var(--altin-acik);
-    background-color: #fdf9ec;
-    color: var(--altin-koyu);
+    border-color: var(--altin-orta);
+    background-color: #2A200B;
+    color: var(--altin-acik);
 }
 
-/* Anasayfa Hero & Hizli Erisim */
+/* Anasayfa Hero */
 .hero {
-    background: linear-gradient(135deg, var(--yesil-koyu) 0%, var(--altin-koyu) 100%);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--altin-koyu) 0%, #261D08 60%, var(--yesil-koyu) 100%);
+    color: var(--metin-acik);
     padding: 32px 28px;
     border-radius: 12px;
-    border: 1px solid var(--altin-acik);
+    border: 1px solid var(--altin-orta);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     margin-bottom: 28px;
 }
 
@@ -254,7 +269,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .hero p {
-    color: #eef5f0;
+    color: var(--metin-acik);
     max-width: 680px;
     margin: 0 0 18px 0;
 }
@@ -270,37 +285,59 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     align-items: center;
     justify-content: space-between;
     margin: 26px 0 14px 0;
-    padding-bottom: 6px;
-    border-bottom: 2px solid var(--kenarlik);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--kenarlik-kahve);
 }
 
+/* Hizli Erisim Menusu - Tek Tip Kahverengi Palet */
 .hizli-erisim-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 16px;
-    margin-bottom: 30px;
+    margin-bottom: 32px;
 }
 
 .hizli-kart {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     text-decoration: none;
-    background-color: #ffffff;
-    border: 1px solid var(--kenarlik);
-    border-top: 4px solid var(--yesil-ana);
+    background: linear-gradient(180deg, var(--kart-kahve) 0%, #21190A 100%);
+    border: 1px solid var(--altin-orta);
+    border-top: 4px solid var(--altin-acik);
     border-radius: 10px;
     padding: 18px;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .hizli-kart:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(16, 79, 40, 0.12);
-    border-top-color: var(--altin-orta);
+    background: linear-gradient(180deg, var(--kart-kahve-hover) 0%, var(--altin-koyu) 100%);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+.hizli-kart-ust {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hizli-ikon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background-color: var(--altin-koyu);
+    border: 1px solid var(--altin-orta);
+    color: var(--altin-acik);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .hizli-kart h3 {
-    margin: 0 0 6px 0;
-    color: var(--yesil-koyu);
+    margin: 0;
+    color: var(--altin-acik);
     font-size: 1.05rem;
 }
 
@@ -318,19 +355,20 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .oda-kart {
-    background-color: #ffffff;
-    border: 1px solid var(--kenarlik);
+    background-color: var(--kart-kahve);
+    border: 1px solid var(--kenarlik-kahve);
     border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 4px 14px rgba(79, 61, 16, 0.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .oda-kart:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 24px rgba(79, 61, 16, 0.15);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+    border-color: var(--altin-acik);
 }
 
 .oda-kart img {
@@ -338,7 +376,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     height: 190px;
     object-fit: cover;
     display: block;
-    border-bottom: 3px solid var(--altin-acik);
+    border-bottom: 3px solid var(--altin-orta);
 }
 
 .oda-kart-govde {
@@ -350,13 +388,13 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 
 .oda-kart-govde h3 {
     margin: 0 0 8px 0;
-    color: var(--altin-koyu);
+    color: var(--altin-acik);
 }
 
 .oda-kart-govde p {
     margin: 0 0 14px 0;
     color: var(--metin-soluk);
-    font-size: 0.92rem;
+    font-size: 0.91rem;
     flex: 1;
 }
 
@@ -368,15 +406,15 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     font-size: 0.78rem;
     font-weight: 700;
     margin-bottom: 8px;
-    background-color: #eefbf3;
-    color: var(--yesil-koyu);
-    border: 1px solid var(--yesil-acik);
+    background-color: var(--yesil-koyu);
+    color: var(--yesil-acik);
+    border: 1px solid var(--yesil-ana);
 }
 
 .rozet-altin {
-    background-color: #fdf9ec;
-    color: var(--altin-koyu);
-    border: 1px solid var(--altin-acik);
+    background-color: var(--altin-koyu);
+    color: var(--altin-acik);
+    border: 1px solid var(--altin-orta);
 }
 
 .alt-bilgi {
