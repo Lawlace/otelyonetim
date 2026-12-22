@@ -667,6 +667,46 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     pointer-events: auto;
 }
 
+.alt-bilgi-sol {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.tema-buton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    color: var(--altin-krem);
+    font-size: 0.80rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: none;
+    padding: 5px 11px;
+    border: 1px solid rgba(232, 193, 93, 0.3);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tema-buton:hover {
+    color: var(--altin-acik);
+    border-color: var(--altin-acik);
+    background-color: rgba(232, 193, 93, 0.1);
+}
+
+.tema-ikon-ay {
+    display: none;
+}
+
+html[data-tema="aydinlik"] .tema-ikon-gunes {
+    display: none;
+}
+
+html[data-tema="aydinlik"] .tema-ikon-ay {
+    display: inline-block;
+}
+
 .alt-bilgi-orta {
     grid-column: 2;
     text-align: center;
@@ -737,9 +777,231 @@ button:hover, input[type="submit"]:hover, .buton:hover {
         padding: 14px 18px;
     }
 
+    .alt-bilgi-sol,
     .alt-bilgi-orta,
     .alt-bilgi-sag {
         grid-column: 1;
         justify-self: center;
     }
+}
+
+/* =========================================================
+   Aydinlik Tema (Monokromatik Altin / Krem Paleti)
+   Varsayilan tema: Karanlik (data-tema olmadan calisir)
+   ========================================================= */
+html[data-tema="aydinlik"] body {
+    background-color: #F7E5B2;
+    background-image:
+        linear-gradient(180deg, rgba(247, 229, 178, 0.82) 0%, rgba(232, 193, 93, 0.68) 50%, rgba(247, 229, 178, 0.90) 100%),
+        url("images/arkaplan.jpg");
+    background-blend-mode: screen, normal;
+    color: #1A1405;
+}
+
+html[data-tema="aydinlik"] .ust-menu {
+    background: rgba(252, 246, 227, 0.92);
+    border-bottom: 1px solid rgba(130, 94, 0, 0.35);
+    box-shadow: 0 4px 18px rgba(79, 61, 16, 0.10);
+}
+
+html[data-tema="aydinlik"] .ust-menu a {
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .ust-menu a:hover,
+html[data-tema="aydinlik"] .ust-menu a.aktif,
+html[data-tema="aydinlik"] .nav-marka,
+html[data-tema="aydinlik"] .nav-kullanici {
+    color: #825E00 !important;
+}
+
+html[data-tema="aydinlik"] .nav-cizgi-takip,
+html[data-tema="aydinlik"] .ust-menu .nav-grup a:not(.nav-giris)::after {
+    background-color: #825E00;
+    box-shadow: 0 0 6px rgba(130, 94, 0, 0.35);
+}
+
+html[data-tema="aydinlik"] .nav-giris {
+    background-color: #825E00;
+    color: #FFFDF7 !important;
+    border-color: #4F3D10 !important;
+}
+
+html[data-tema="aydinlik"] .nav-giris:hover {
+    background-color: #4F3D10;
+    color: #F7E5B2 !important;
+}
+
+html[data-tema="aydinlik"] .icerik {
+    background-color: rgba(253, 248, 232, 0.80);
+    border-color: rgba(130, 94, 0, 0.35);
+    box-shadow: 0 16px 38px rgba(79, 61, 16, 0.14);
+}
+
+html[data-tema="aydinlik"] h1,
+html[data-tema="aydinlik"] h2,
+html[data-tema="aydinlik"] h3,
+html[data-tema="aydinlik"] label,
+html[data-tema="aydinlik"] .ust-etiket {
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] h1 {
+    border-bottom-color: rgba(130, 94, 0, 0.30);
+}
+
+html[data-tema="aydinlik"] .bolum-cizgi {
+    background-color: #825E00;
+}
+
+html[data-tema="aydinlik"] a {
+    color: #825E00;
+}
+
+html[data-tema="aydinlik"] a:hover {
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .yuzen-bar {
+    background: rgba(255, 250, 238, 0.92);
+    box-shadow: 0 10px 26px rgba(79, 61, 16, 0.14);
+}
+
+html[data-tema="aydinlik"] input,
+html[data-tema="aydinlik"] select,
+html[data-tema="aydinlik"] textarea {
+    background-color: #FFFDF7;
+    color: #1A1405;
+    border-color: rgba(130, 94, 0, 0.55);
+}
+
+html[data-tema="aydinlik"] input:focus,
+html[data-tema="aydinlik"] select:focus,
+html[data-tema="aydinlik"] textarea:focus {
+    border-color: #825E00;
+    box-shadow: 0 0 0 2px rgba(130, 94, 0, 0.20);
+}
+
+html[data-tema="aydinlik"] .tr-tarih-ikon {
+    color: #825E00;
+}
+
+html[data-tema="aydinlik"] button,
+html[data-tema="aydinlik"] input[type="submit"],
+html[data-tema="aydinlik"] .buton {
+    background-color: #825E00;
+    color: #FFFDF7;
+    border-color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] button:hover,
+html[data-tema="aydinlik"] input[type="submit"]:hover,
+html[data-tema="aydinlik"] .buton:hover {
+    background-color: #4F3D10;
+    color: #F7E5B2;
+}
+
+html[data-tema="aydinlik"] .buton-altin {
+    background-color: #4F3D10;
+    color: #F7E5B2;
+    border-color: #825E00;
+}
+
+html[data-tema="aydinlik"] .buton-altin:hover {
+    background-color: #825E00;
+    color: #FFFDF7;
+}
+
+html[data-tema="aydinlik"] .hizli-kart {
+    background: linear-gradient(180deg, rgba(255, 251, 240, 0.88) 0%, rgba(247, 229, 178, 0.62) 100%);
+    border-color: rgba(130, 94, 0, 0.35);
+    border-top-color: #825E00;
+}
+
+html[data-tema="aydinlik"] .hizli-kart-one-cikan {
+    background: linear-gradient(160deg, rgba(232, 193, 93, 0.42) 0%, rgba(255, 251, 240, 0.95) 60%, rgba(247, 229, 178, 0.85) 100%);
+    border-color: #825E00;
+    border-top-color: #4F3D10;
+    box-shadow: 0 10px 24px rgba(79, 61, 16, 0.14);
+}
+
+html[data-tema="aydinlik"] .hizli-kart h3,
+html[data-tema="aydinlik"] .hizli-kart-one-cikan h3 {
+    color: #4F3D10 !important;
+}
+
+html[data-tema="aydinlik"] .hizli-kart p,
+html[data-tema="aydinlik"] .oda-kart-govde p {
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .hizli-ikon {
+    color: #825E00;
+}
+
+html[data-tema="aydinlik"] .hizli-kart:hover {
+    background: rgba(247, 229, 178, 0.92);
+    border-color: #4F3D10;
+    box-shadow: 0 12px 26px rgba(79, 61, 16, 0.18);
+}
+
+html[data-tema="aydinlik"] table {
+    background-color: rgba(255, 252, 242, 0.90);
+    border-color: rgba(130, 94, 0, 0.35);
+}
+
+html[data-tema="aydinlik"] table,
+html[data-tema="aydinlik"] th,
+html[data-tema="aydinlik"] td {
+    border-color: rgba(130, 94, 0, 0.28);
+}
+
+html[data-tema="aydinlik"] th {
+    background-color: #4F3D10;
+    color: #F7E5B2;
+}
+
+html[data-tema="aydinlik"] tbody tr:nth-child(even) {
+    background-color: rgba(247, 229, 178, 0.38);
+}
+
+html[data-tema="aydinlik"] tbody tr:hover {
+    background-color: rgba(232, 193, 93, 0.35);
+}
+
+html[data-tema="aydinlik"] .uyari {
+    background-color: rgba(255, 250, 236, 0.92);
+    border-color: rgba(130, 94, 0, 0.40);
+    color: #1A1405;
+}
+
+html[data-tema="aydinlik"] .uyari-hata {
+    background-color: #fdf0f0;
+    border-color: #c94a4a;
+    color: #8b1e1e;
+}
+
+html[data-tema="aydinlik"] .alt-bilgi {
+    background: rgba(252, 246, 227, 0.96);
+    border-top-color: rgba(130, 94, 0, 0.35);
+    box-shadow: 0 -8px 24px rgba(79, 61, 16, 0.14);
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .alt-bilgi-marka {
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .alt-bilgi-eposta,
+html[data-tema="aydinlik"] .tema-buton {
+    background: transparent;
+    color: #4F3D10;
+    border-color: rgba(130, 94, 0, 0.45);
+}
+
+html[data-tema="aydinlik"] .alt-bilgi-eposta:hover,
+html[data-tema="aydinlik"] .tema-buton:hover {
+    background-color: rgba(232, 193, 93, 0.30);
+    color: #1A1405;
+    border-color: #4F3D10;
 }

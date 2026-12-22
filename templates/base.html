@@ -9,6 +9,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        if (localStorage.getItem("otelTema") === "aydinlik") {
+            document.documentElement.setAttribute("data-tema", "aydinlik");
+        }
+    </script>
 </head>
 <body>
     <nav class="ust-menu">
@@ -47,6 +52,18 @@
     </main>
 
     <footer class="alt-bilgi" id="altBilgiBar">
+        <div class="alt-bilgi-sol">
+            <button type="button" class="tema-buton" id="temaDegistirButon" aria-label="Temayı değiştir">
+                <svg class="tema-ikon-gunes" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                </svg>
+                <svg class="tema-ikon-ay" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span id="temaMetin">Aydınlık Tema</span>
+            </button>
+        </div>
         <div class="alt-bilgi-orta">
             <span class="alt-bilgi-marka">&copy; X Yazılım 2026</span>
         </div>
@@ -188,6 +205,31 @@
                     footer.classList.remove("acik");
                 }
             }, { passive: true });
+        }
+
+        /* 1b. Karanlik / Aydinlik Tema Secici (Varsayilan: Karanlik) */
+        const temaButon = document.getElementById("temaDegistirButon");
+        const temaMetin = document.getElementById("temaMetin");
+        function temaDurumuGuncelle() {
+            const aydinlikMi = document.documentElement.getAttribute("data-tema") === "aydinlik";
+            if (temaMetin) {
+                temaMetin.textContent = aydinlikMi ? "Karanlık Tema" : "Aydınlık Tema";
+            }
+        }
+        temaDurumuGuncelle();
+
+        if (temaButon) {
+            temaButon.addEventListener("click", function () {
+                const aydinlikMi = document.documentElement.getAttribute("data-tema") === "aydinlik";
+                if (aydinlikMi) {
+                    document.documentElement.removeAttribute("data-tema");
+                    localStorage.setItem("otelTema", "karanlik");
+                } else {
+                    document.documentElement.setAttribute("data-tema", "aydinlik");
+                    localStorage.setItem("otelTema", "aydinlik");
+                }
+                temaDurumuGuncelle();
+            });
         }
 
         /* 2. Tum tarih alanlarini Turkce gg.aa.yyyy formatinda calistir (backend YYYY-MM-DD korunur) */
