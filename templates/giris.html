@@ -4,11 +4,18 @@
 <h1>Kullanıcı Girişi</h1>
 
 {% if hata %}
-<p style="color: red;"><strong>{{ hata }}</strong></p>
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
 {% endif %}
 
 {% if basari %}
-<p style="color: green;"><strong>{{ basari }}</strong></p>
+<div class="uyari uyari-basari"><strong>{{ basari }}</strong></div>
+<p>
+    <a class="buton" href="/">Ana Sayfaya Git</a>
+    {% if session.get("rol") == "admin" %}
+    <a class="buton" href="/admin">Admin Paneline Git</a>
+    {% endif %}
+    <a class="buton" href="/cikis">Çıkış Yap</a>
+</p>
 {% endif %}
 
 <form method="POST" action="/giris">
@@ -24,7 +31,6 @@
 </form>
 
 <p>
-    <a href="/sifremi-unuttum">Şifremi Unuttum</a> |
-    <a href="/kullanici-ekle">Yeni Kayıt Oluştur</a>
+    <a href="/sifremi-unuttum">Şifremi Unuttum</a>
 </p>
 {% endblock %}

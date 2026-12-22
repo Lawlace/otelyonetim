@@ -4,9 +4,8 @@
 <h1>Kayıtlı Kullanıcılar</h1>
 
 <p>
-    <a href="/kullanici-ekle">+ Yeni kullanıcı Ekle</a>
-
-    <a href="/giris">Giriş Yap</a>
+    <a class="buton" href="/kullanici-ekle">+ Yeni Kullanıcı Ekle</a>
+    <a class="buton" href="/admin">Admin Paneli</a>
 </p>
 
 {% if kullanicilar %}
@@ -17,6 +16,7 @@
             <th>Ad Soyad</th>
             <th>E-posta</th>
             <th>Telefon</th>
+            <th>Rol</th>
             <th>İşlem</th>
         </tr>
     </thead>
@@ -27,8 +27,9 @@
             <td>{{ k.ad_soyad }}</td>
             <td>{{ k.eposta }}</td>
             <td>{{ k.telefon }}</td>
+            <td>{{ k.rol }}</td>
             <td>
-                <form method="POST" action="/kullanici-sil/{{ k.id }}">
+                <form method="POST" action="/kullanici-sil/{{ k.id }}" style="margin:0;">
                     <button type="submit">Sil</button>
                 </form>
             </td>
@@ -37,6 +38,6 @@
     </tbody>
 </table>
 {% else %}
-<p>Henüz kayıtlı kullanıcı bulunamadı</p>
+<div class="uyari uyari-bilgi">Henüz kayıtlı kullanıcı bulunamadı.</div>
 {% endif %}
 {% endblock %}
