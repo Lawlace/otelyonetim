@@ -2,7 +2,7 @@ def test_ana_sayfa_aciliyor(client):
     yanit = client.get("/")
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
-    assert "Otel Yönetim Sistemi" in html
+    assert "Müsait Oda Ara" in html
     assert "Hızlı Erişim Menüsü" in html
     assert "Standart Oda" in html
     assert "Aile Odası" in html
