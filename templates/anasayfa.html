@@ -1,18 +1,34 @@
 {% extends "base.html" %}
 
 {% block icerik %}
-<section class="hero">
-    <span class="rozet" style="margin-bottom: 12px;">7+ Gece Konaklamalarda %10 İndirim</span>
+<section class="hero-editorial">
+    <span class="ust-etiket">7+ Gece Konaklamalarda %10 İndirim</span>
     <h1>Otel Yönetim Sistemi</h1>
-    <p>Oda durumlarını, müsaitlik aramalarını, misafir kayıtlarını ve rezervasyon işlemlerini tek merkezden hızlı ve güvenli şekilde yönetin.</p>
-    <div class="hero-butonlar">
-        <a class="buton" href="/rezervasyon-ekle">+ Yeni Rezervasyon Oluştur</a>
-        <a class="buton buton-altin" href="/musait-odalar">Müsait Oda Ara</a>
-    </div>
+    <p>Oda koleksiyonlarını, müsaitlik aramalarını, misafir kimlik kayıtlarını ve rezervasyon akışını tek merkezden zarif ve hızlı bir arayüzle yönetin.</p>
+
+    <form class="yuzen-bar" method="GET" action="/musait-odalar">
+        <div>
+            <label>Giriş Tarihi</label>
+            <input type="date" name="giris_tarihi" required>
+        </div>
+        <div>
+            <label>Çıkış Tarihi</label>
+            <input type="date" name="cikis_tarihi" required>
+        </div>
+        <div>
+            <label>Kişi Sayısı</label>
+            <input type="number" name="kisi_sayisi" min="1" value="2" required>
+        </div>
+        <div>
+            <button type="submit" class="buton-altin">Müsait Oda Ara</button>
+        </div>
+    </form>
 </section>
 
-<div class="bolum-baslik">
+<div class="bolum-ortali">
+    <span class="ust-etiket">Yönetim Paneli</span>
     <h2>Hızlı Erişim Menüsü</h2>
+    <div class="bolum-cizgi"></div>
 </div>
 
 <section class="hizli-erisim-grid">
@@ -99,9 +115,10 @@
     </a>
 </section>
 
-<div class="bolum-baslik">
+<div class="bolum-ortali">
+    <span class="ust-etiket">Konaklama Koleksiyonları</span>
     <h2>Oda Tiplerimiz</h2>
-    <a href="/musait-odalar">Fiyat ve Müsaitlik Gör →</a>
+    <div class="bolum-cizgi"></div>
 </div>
 
 <section class="oda-vitrin-grid">
@@ -111,7 +128,7 @@
             <span class="rozet rozet-altin">Standart</span>
             <h3>Standart Oda</h3>
             <p>Çift kişilik konforlu yatak, doğal gün ışığı alan ferah tasarım ve temel konaklama olanakları.</p>
-            <a class="buton buton-altin" href="/musait-odalar">Müsaitlik Bak</a>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
         </div>
     </article>
 
@@ -121,7 +138,7 @@
             <span class="rozet rozet-altin">İkiz Yataklı</span>
             <h3>Standart Oda (Twin)</h3>
             <p>İki ayrı tek kişilik yatak düzeniyle arkadaş grupları ve iş seyahatleri için ideal seçim.</p>
-            <a class="buton buton-altin" href="/musait-odalar">Müsaitlik Bak</a>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
         </div>
     </article>
 
@@ -131,7 +148,7 @@
             <span class="rozet rozet-altin">Aile</span>
             <h3>Aile Odası</h3>
             <p>Geniş çift kişilik yatağa ek oturma ve dinlenme köşesiyle aileler için ekstra yaşam alanı.</p>
-            <a class="buton buton-altin" href="/musait-odalar">Müsaitlik Bak</a>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
         </div>
     </article>
 
@@ -141,7 +158,7 @@
             <span class="rozet rozet-altin">Suit</span>
             <h3>Suit Oda</h3>
             <p>Özel çalışma alanı, geniş giyinme bölümü ve üst segment konfor sunan en prestijli oda tipimiz.</p>
-            <a class="buton buton-altin" href="/musait-odalar">Müsaitlik Bak</a>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
         </div>
     </article>
 </section>
