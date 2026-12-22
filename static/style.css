@@ -88,6 +88,12 @@ nav a {
     color: var(--altin-acik);
 }
 
+.nav-linkler a.aktif {
+    background-color: rgba(16, 79, 40, 0.78);
+    color: var(--yesil-acik);
+    border-bottom: 2px solid var(--yesil-acik);
+}
+
 .nav-sag {
     display: flex;
     align-items: center;
@@ -199,8 +205,8 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--altin-acik);
-    box-shadow: 0 0 0 3px rgba(232, 193, 93, 0.22);
+    border-color: var(--yesil-acik);
+    box-shadow: 0 0 0 3px rgba(93, 232, 146, 0.22);
 }
 
 button, input[type="submit"], .buton {
@@ -257,6 +263,7 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 
 .uyari-bilgi {
     border-color: var(--altin-orta);
+    border-left: 4px solid var(--yesil-ana);
     background-color: #2A200B;
     color: var(--altin-acik);
 }
@@ -345,6 +352,13 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.hizli-kart:hover .hizli-ikon {
+    background-color: var(--yesil-koyu);
+    border-color: var(--yesil-ana);
+    color: var(--yesil-acik);
 }
 
 .hizli-kart h3 {
@@ -427,6 +441,12 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     background-color: var(--altin-koyu);
     color: var(--altin-acik);
     border: 1px solid var(--altin-orta);
+}
+
+.rozet-hata {
+    background-color: #361414;
+    color: #ffd0d0;
+    border: 1px solid #c94a4a;
 }
 
 .alt-bilgi {

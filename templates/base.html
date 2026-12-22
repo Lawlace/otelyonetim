@@ -18,15 +18,15 @@
                 </svg>
                 <span>Otel Yönetim</span>
             </a>
-            <a href="/">Ana Sayfa</a>
-            <a href="/odalar">Odalar</a>
-            <a href="/musait-odalar">Müsait Odalar</a>
-            <a href="/rezervasyonlar">Rezervasyonlar</a>
-            <a href="/kullanicilar">Kullanıcılar</a>
-            <a href="/rapor">Rapor</a>
-            <a href="/hakkinda">Hakkında</a>
+            <a href="/" {% if request.path == '/' %}class="aktif"{% endif %}>Ana Sayfa</a>
+            <a href="/odalar" {% if request.path.startswith('/oda') %}class="aktif"{% endif %}>Odalar</a>
+            <a href="/musait-odalar" {% if request.path == '/musait-odalar' %}class="aktif"{% endif %}>Müsait Odalar</a>
+            <a href="/rezervasyonlar" {% if request.path.startswith('/rezervasyon') %}class="aktif"{% endif %}>Rezervasyonlar</a>
+            <a href="/kullanicilar" {% if request.path.startswith('/kullanici') %}class="aktif"{% endif %}>Kullanıcılar</a>
+            <a href="/rapor" {% if request.path == '/rapor' %}class="aktif"{% endif %}>Rapor</a>
+            <a href="/hakkinda" {% if request.path == '/hakkinda' %}class="aktif"{% endif %}>Hakkında</a>
             {% if session.get("rol") == "admin" %}
-            <a href="/admin">Admin Paneli</a>
+            <a href="/admin" {% if request.path.startswith('/admin') %}class="aktif"{% endif %}>Admin Paneli</a>
             {% endif %}
         </div>
 

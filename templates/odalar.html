@@ -29,7 +29,15 @@
             <td>{{ oda["tip"] }}</td>
             <td>{{ oda["kapasite"] }} Kişi</td>
             <td>{{ "%.2f"|format(oda["gecelik_fiyat"]) }} TL</td>
-            <td>{{ oda["durum"] }}</td>
+            <td>
+                {% if oda["durum"] == "Müsait" %}
+                <span class="rozet">{{ oda["durum"] }}</span>
+                {% elif oda["durum"] == "Dolu" %}
+                <span class="rozet rozet-altin">{{ oda["durum"] }}</span>
+                {% else %}
+                <span class="rozet rozet-hata">{{ oda["durum"] }}</span>
+                {% endif %}
+            </td>
             {% if admin_mi %}
             <td>
                 <a href="/oda-guncelle/{{ oda['id'] }}">Düzenle</a>
