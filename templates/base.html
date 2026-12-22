@@ -189,7 +189,7 @@
 
             setTimeout(function () {
                 window.location.href = hedef;
-            }, 390);
+            }, 520);
         }
 
         const oncekiButonRenk = sessionStorage.getItem("butonGecisRenk");
@@ -204,7 +204,7 @@
                     acilisKatmani.classList.add("kaybol");
                     setTimeout(function () {
                         acilisKatmani.remove();
-                    }, 340);
+                    }, 560);
                 });
             });
         }
@@ -391,6 +391,28 @@
                 }
             });
         });
+
+        /* 3. Kaydirdikca Belirme (Scroll Reveal) */
+        const revealOgeleri = document.querySelectorAll(".bolum-ortali, .hizli-kart, .oda-kart");
+        if (revealOgeleri.length && "IntersectionObserver" in window) {
+            revealOgeleri.forEach(function (el, idx) {
+                el.classList.add("scroll-gizli");
+                el.style.transitionDelay = ((idx % 3) * 0.08) + "s";
+            });
+
+            const gozlemci = new IntersectionObserver(function (girisler) {
+                girisler.forEach(function (giris) {
+                    if (giris.isIntersecting) {
+                        giris.target.classList.add("scroll-gorunur");
+                        gozlemci.unobserve(giris.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            revealOgeleri.forEach(function (el) {
+                gozlemci.observe(el);
+            });
+        }
     })();
     </script>
 </body>

@@ -211,13 +211,14 @@ body {
     position: fixed;
     z-index: 9999;
     pointer-events: none;
+    will-change: top, left, width, height, border-radius, opacity;
     transition:
-        top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.32s ease;
+        top 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+        left 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+        width 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .buton-gecis-katmani.tam-ekran {
@@ -226,10 +227,23 @@ body {
     width: 100vw !important;
     height: 100vh !important;
     border-radius: 0 !important;
+    border-color: transparent !important;
 }
 
 .buton-gecis-katmani.kaybol {
     opacity: 0;
+}
+
+/* Kaydirdikca Belirme (Scroll Reveal) */
+.scroll-gizli {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-gizli.scroll-gorunur {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .nav-marka {
