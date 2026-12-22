@@ -21,9 +21,10 @@ body {
     padding: 0;
     background-color: var(--altin-en-koyu);
     background-image:
-        linear-gradient(180deg, rgba(26, 20, 5, 0.58) 0%, rgba(79, 61, 16, 0.62) 55%, rgba(26, 20, 5, 0.88) 100%),
+        linear-gradient(180deg, rgba(26, 20, 5, 0.72) 0%, rgba(130, 94, 0, 0.76) 45%, rgba(79, 61, 16, 0.86) 75%, rgba(26, 20, 5, 0.94) 100%),
+        radial-gradient(circle at 50% 25%, rgba(232, 193, 93, 0.28) 0%, rgba(26, 20, 5, 0.45) 85%),
         url("images/arkaplan.jpg");
-    background-blend-mode: multiply, normal;
+    background-blend-mode: multiply, soft-light, normal;
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
