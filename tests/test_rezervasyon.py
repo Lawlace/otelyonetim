@@ -57,7 +57,7 @@ def test_uygun_odaya_rezervasyon_olusturma(client):
     )
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
-    assert "Uğur Doğan" in html
+    assert "Ali Yılmaz, Veli Demir" in html
     assert "101" in html
     assert "4500.00 TL" in html
 

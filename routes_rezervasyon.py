@@ -76,12 +76,23 @@ def rezervasyon_listesi():
             r.toplam_fiyat,
             r.telefon,
             r.durum,
-            k.ad_soyad AS misafir_ad,
-            k.eposta AS misafir_eposta,
+            COALESCE(
+                (
+                    SELECT GROUP_CONCAT(ad || ' ' || soyad, ', ')
+                    FROM (
+                        SELECT ad, soyad
+                        FROM rezervasyon_misafirleri
+                        WHERE rezervasyon_id = r.id
+                        ORDER BY id
+                    )
+                ),
+                k.ad_soyad,
+                '-'
+            ) AS misafir_ad,
             o.oda_no,
             o.tip AS oda_tip
         FROM rezervasyonlar r
-        JOIN kullanicilar k ON r.kullanici_id = k.id
+        LEFT JOIN kullanicilar k ON r.kullanici_id = k.id
         JOIN odalar o ON r.oda_id = o.id
         ORDER BY r.id DESC
         """

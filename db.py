@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from flask import current_app
 
@@ -116,6 +117,30 @@ def init_db(db_yolu="otel.db"):
                 "UPDATE oda_tipleri SET ad = 'Lüks Oda' WHERE ad = 'Suit Oda'"
             )
     baglanti.execute("UPDATE odalar SET tip = 'Lüks Oda' WHERE tip = 'Suit Oda'")
+
+    if os.path.basename(str(db_yolu)) == "otel.db":
+        oda_sayisi = baglanti.execute("SELECT COUNT(*) FROM odalar").fetchone()[0]
+        if oda_sayisi == 0:
+            baslangic_odalar = [
+                ("101", "Standart Oda", 2, 2000.0, "Müsait"),
+                ("102", "Standart Oda", 2, 2000.0, "Müsait"),
+                ("103", "Standart Oda", 2, 2000.0, "Müsait"),
+                ("104", "Standart Oda", 2, 2000.0, "Müsait"),
+                ("105", "Standart Oda", 2, 2000.0, "Müsait"),
+                ("106", "Lüks Oda", 2, 2750.0, "Müsait"),
+                ("107", "Lüks Oda", 2, 2750.0, "Müsait"),
+                ("108", "Lüks Oda", 2, 2750.0, "Müsait"),
+                ("201", "Aile Odası", 3, 3000.0, "Müsait"),
+                ("202", "Aile Odası", 3, 3000.0, "Müsait"),
+                ("203", "Aile Odası", 3, 3000.0, "Müsait"),
+                ("204", "Aile Odası", 3, 3000.0, "Müsait"),
+                ("205", "Aile Odası", 4, 4000.0, "Müsait"),
+                ("206", "Aile Odası", 4, 4000.0, "Müsait"),
+            ]
+            baglanti.executemany(
+                "INSERT OR IGNORE INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
+                baslangic_odalar,
+            )
 
     baglanti.commit()
     baglanti.close()
