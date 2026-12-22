@@ -645,11 +645,11 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 }
 
 .alt-bilgi-marka {
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     color: var(--altin-acik);
-    font-size: 0.98rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
