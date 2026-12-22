@@ -4,27 +4,35 @@
 <h1>Yeni Kullanıcı Ekle</h1>
 
 {% if hata %}
-<p style="color: red;"><strong>{{ hata }}</strong></p>
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
 {% endif %}
 
 <form method="POST" action="/kullanici-ekle">
     <p>
-        <label>Ad Soyad:</label> <br>
+        <label>Ad Soyad:</label><br>
         <input type="text" name="ad_soyad" required>
     </p>
     <p>
-        <label>E-posta:</label> <br>
+        <label>E-posta:</label><br>
         <input type="email" name="eposta" required>
     </p>
     <p>
-        <label>Telefon:</label> <br>
+        <label>Telefon:</label><br>
         <input type="text" name="telefon" required>
     </p>
     <p>
-        <label>Şifre:</label> <br>
+        <label>Şifre:</label><br>
         <input type="password" name="sifre" required>
+    </p>
+    <p>
+        <label>Yetki Rolü:</label><br>
+        <select name="rol">
+            <option value="kullanici">Normal Kullanıcı</option>
+            <option value="admin">Admin (Yönetici)</option>
+        </select>
     </p>
     <button type="submit">Kaydet</button>
 </form>
+
 <p><a href="/kullanicilar">← Kullanıcı Listesine Dön</a></p>
 {% endblock %}

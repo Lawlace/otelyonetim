@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Yönetici (Admin) Paneli</h1>
+
+{% if hata %}
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
+{% endif %}
+
+<h2>Otel Özet İstatistikleri</h2>
+<div class="hizli-erisim-grid">
+    <div class="hizli-kart">
+        <h3>Toplam Oda</h3>
+        <p><strong>{{ ozet.toplam_oda }}</strong> kayıtlı oda</p>
+    </div>
+    <div class="hizli-kart">
+        <h3>Müsait Odalar</h3>
+        <p><strong>{{ ozet.musait_oda }}</strong> oda kullanıma hazır</p>
+    </div>
+    <div class="hizli-kart">
+        <h3>Dolu / Bakımda Odalar</h3>
+        <p>Dolu: <strong>{{ ozet.dolu_oda }}</strong> | Bakımda: <strong>{{ ozet.bakimdaki_oda }}</strong></p>
+    </div>
+    <div class="hizli-kart">
+        <h3>Aktif Rezervasyon</h3>
+        <p><strong>{{ ozet.aktif_rezervasyon }}</strong> onaylı rezervasyon</p>
+    </div>
+    <div class="hizli-kart hizli-kart-one-cikan">
+        <h3>Toplam Beklenen Gelir</h3>
+        <p><strong>{{ "%.2f"|format(ozet.toplam_gelir) }} TL</strong></p>
+    </div>
+    <div class="hizli-kart">
+        <h3>Kayıtlı Oda Tipi</h3>
+        <p><strong>{{ oda_tipleri|length }}</strong> dinamik oda kategorisi</p>
+    </div>
+</div>
+
+<h2>Hızlı Yönetim İşlemleri</h2>
+<p>
+    <a class="buton buton-altin" href="/kullanici-ekle">+ Yeni Kullanıcı Ekle</a>
+    <a class="buton buton-altin" href="/oda-ekle">+ Yeni Oda Ekle</a>
+    <a class="buton" href="/kullanicilar">Kullanıcı Listesi</a>
+    <a class="buton" href="/odalar">Oda Listesi</a>
+    <a class="buton" href="/rapor">Doluluk ve Gelir Raporu</a>
+</p>
+
+<h2>Dinamik Oda Tipleri Yönetimi</h2>
+{% if oda_tipleri %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Oda Tipi Adı</th>
+            <th>Varsayılan Kapasite</th>
+            <th>Açıklama</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for tip in oda_tipleri %}
+        <tr>
+            <td>{{ tip.id }}</td>
+            <td><strong>{{ tip.ad }}</strong></td>
+            <td>{{ tip.varsayilan_kapasite }} Kişilik</td>
+            <td>{{ tip.aciklama }}</td>
+            <td>
+                <form method="POST" action="/admin/oda-tipi-sil/{{ tip.id }}" style="margin:0;">
+                    <button type="submit">Sil</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Henüz kayıtlı oda tipi bulunmuyor.</div>
+{% endif %}
+
+<h3>Yeni Oda Tipi Ekle</h3>
+<form method="POST" action="/admin/oda-tipi-ekle">
+    <p>
+        <label>Oda Tipi Adı:</label><br>
+        <input type="text" name="ad" placeholder="Örn: Kral Dairesi" required>
+    </p>
+    <p>
+        <label>Varsayılan Kapasite (Kişi):</label><br>
+        <input type="number" name="varsayilan_kapasite" value="2" min="1" required>
+    </p>
+    <p>
+        <label>Açıklama:</label><br>
+        <input type="text" name="aciklama" placeholder="Oda tipi hakkında kısa bilgi">
+    </p>
+    <button type="submit">Oda Tipi Ekle</button>
+</form>
+{% endblock %}
