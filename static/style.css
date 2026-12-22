@@ -141,15 +141,39 @@ body {
     border-radius: 3px;
 }
 
+@view-transition {
+    navigation: auto;
+}
+
 @keyframes icerikGiris {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(14px) scale(0.992);
+        filter: blur(4px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+        filter: blur(0);
     }
+}
+
+@keyframes icerikCikis {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.992);
+        filter: blur(3px);
+    }
+}
+
+.icerik.sayfa-cikis {
+    animation: icerikCikis 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+    pointer-events: none;
 }
 
 .nav-marka {
@@ -199,7 +223,7 @@ body {
     border: 1px solid rgba(130, 94, 0, 0.55);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
     min-height: calc(100vh - 200px);
-    animation: icerikGiris 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: icerikGiris 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 h1, h2, h3 {
@@ -675,24 +699,20 @@ button:hover, input[type="submit"]:hover, .buton:hover {
 .tema-buton {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    background: transparent;
+    justify-content: center;
+    background: transparent !important;
     color: var(--altin-krem);
-    font-size: 0.80rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    text-transform: none;
-    padding: 5px 11px;
-    border: 1px solid rgba(232, 193, 93, 0.3);
-    border-radius: 3px;
+    padding: 4px;
+    border: none !important;
+    box-shadow: none !important;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .tema-buton:hover {
+    background: transparent !important;
     color: var(--altin-acik);
-    border-color: var(--altin-acik);
-    background-color: rgba(232, 193, 93, 0.1);
+    transform: scale(1.12);
 }
 
 .tema-ikon-ay {
@@ -992,16 +1012,22 @@ html[data-tema="aydinlik"] .alt-bilgi-marka {
     color: #4F3D10;
 }
 
-html[data-tema="aydinlik"] .alt-bilgi-eposta,
-html[data-tema="aydinlik"] .tema-buton {
+html[data-tema="aydinlik"] .alt-bilgi-eposta {
     background: transparent;
     color: #4F3D10;
     border-color: rgba(130, 94, 0, 0.45);
 }
 
-html[data-tema="aydinlik"] .alt-bilgi-eposta:hover,
-html[data-tema="aydinlik"] .tema-buton:hover {
+html[data-tema="aydinlik"] .alt-bilgi-eposta:hover {
     background-color: rgba(232, 193, 93, 0.30);
     color: #1A1405;
     border-color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .tema-buton {
+    color: #4F3D10;
+}
+
+html[data-tema="aydinlik"] .tema-buton:hover {
+    color: #825E00;
 }

@@ -54,14 +54,13 @@
     <footer class="alt-bilgi" id="altBilgiBar">
         <div class="alt-bilgi-sol">
             <button type="button" class="tema-buton" id="temaDegistirButon" aria-label="Temayı değiştir">
-                <svg class="tema-ikon-gunes" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="tema-ikon-gunes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="5"></circle>
                     <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
                 </svg>
-                <svg class="tema-ikon-ay" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="tema-ikon-ay" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
-                <span id="temaMetin">Aydınlık Tema</span>
             </button>
         </div>
         <div class="alt-bilgi-orta">
@@ -141,25 +140,48 @@
             cizgiAyarla(nav.querySelector(".nav-grup a.aktif"), true);
         });
 
-        linkler.forEach(function (link) {
-            link.addEventListener("click", function (e) {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                const hedef = link.getAttribute("href");
-                if (!hedef || hedef === window.location.pathname) return;
+        const icerikKutusu = document.querySelector(".icerik");
 
-                e.preventDefault();
-                if (aktifLink) {
-                    sessionStorage.setItem("navOncekiKonum", JSON.stringify(konumHesapla(aktifLink)));
+        function sayfaGecisiBaslat(hedef, tiklananNavLink) {
+            if (aktifLink) {
+                sessionStorage.setItem("navOncekiKonum", JSON.stringify(konumHesapla(aktifLink)));
+                if (tiklananNavLink) {
                     aktifLink.classList.remove("aktif");
                 }
-                link.classList.add("aktif", "tiklandi");
-                nav.classList.add("nav-gecis");
-                cizgiAyarla(link, false);
+            }
+            if (tiklananNavLink) {
+                tiklananNavLink.classList.add("aktif", "tiklandi");
+                cizgiAyarla(tiklananNavLink, false);
+            }
+            nav.classList.add("nav-gecis");
+            if (icerikKutusu) {
+                icerikKutusu.classList.add("sayfa-cikis");
+            }
+            setTimeout(function () {
+                window.location.href = hedef;
+            }, 210);
+        }
 
-                setTimeout(function () {
-                    window.location.href = hedef;
-                }, 220);
-            });
+        window.addEventListener("pageshow", function (ev) {
+            if (ev.persisted && icerikKutusu) {
+                icerikKutusu.classList.remove("sayfa-cikis");
+                nav.classList.remove("nav-gecis");
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            const link = e.target.closest("a[href]");
+            if (!link) return;
+            if (link.target && link.target !== "_self") return;
+
+            const hedef = link.getAttribute("href");
+            if (!hedef || !hedef.startsWith("/") || hedef.startsWith("//")) return;
+            if (hedef === window.location.pathname + window.location.search) return;
+
+            e.preventDefault();
+            const navIcindeMi = nav.contains(link) && !link.classList.contains("nav-giris") && !link.classList.contains("nav-marka");
+            sayfaGecisiBaslat(hedef, navIcindeMi ? link : null);
         });
     })();
 
@@ -209,15 +231,6 @@
 
         /* 1b. Karanlik / Aydinlik Tema Secici (Varsayilan: Karanlik) */
         const temaButon = document.getElementById("temaDegistirButon");
-        const temaMetin = document.getElementById("temaMetin");
-        function temaDurumuGuncelle() {
-            const aydinlikMi = document.documentElement.getAttribute("data-tema") === "aydinlik";
-            if (temaMetin) {
-                temaMetin.textContent = aydinlikMi ? "Karanlık Tema" : "Aydınlık Tema";
-            }
-        }
-        temaDurumuGuncelle();
-
         if (temaButon) {
             temaButon.addEventListener("click", function () {
                 const aydinlikMi = document.documentElement.getAttribute("data-tema") === "aydinlik";
@@ -228,7 +241,6 @@
                     document.documentElement.setAttribute("data-tema", "aydinlik");
                     localStorage.setItem("otelTema", "aydinlik");
                 }
-                temaDurumuGuncelle();
             });
         }
 
