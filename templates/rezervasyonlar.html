@@ -30,7 +30,13 @@
             <td>{{ r["cikis_tarihi"] }}</td>
             <td>{{ r["kisi_sayisi"] }}</td>
             <td>{{ "%.2f"|format(r["toplam_fiyat"]) }} TL</td>
-            <td>{{ r["durum"] }}</td>
+            <td>
+                {% if r["durum"] == "İptal Edildi" %}
+                <span class="rozet rozet-hata">{{ r["durum"] }}</span>
+                {% else %}
+                <span class="rozet">{{ r["durum"] }}</span>
+                {% endif %}
+            </td>
             <td><a href="/rezervasyon/{{ r['id'] }}">Detay</a></td>
         </tr>
         {% endfor %}

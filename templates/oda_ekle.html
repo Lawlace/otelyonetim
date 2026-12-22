@@ -15,9 +15,9 @@
     <p>
         <label>Oda Tipi:</label><br>
         <select name="tip" required>
-            <option value="Standart">Standart</option>
-            <option value="Lüks">Lüks</option>
-            <option value="Suit">Suit</option>
+            {% for tip in oda_tipleri %}
+            <option value="{{ tip }}">{{ tip }}</option>
+            {% endfor %}
         </select>
     </p>
     <p>

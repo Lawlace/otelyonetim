@@ -51,15 +51,15 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
 
     client.post(
         "/oda-ekle",
-        data={"oda_no": "101", "tip": "Standart", "kapasite": "2", "gecelik_fiyat": "1000"},
+        data={"oda_no": "101", "tip": "Standart Oda", "kapasite": "2", "gecelik_fiyat": "1000"},
     )
     client.post(
         "/oda-ekle",
-        data={"oda_no": "102", "tip": "Lüks", "kapasite": "2", "gecelik_fiyat": "2000"},
+        data={"oda_no": "102", "tip": "Aile Odası", "kapasite": "2", "gecelik_fiyat": "2000"},
     )
     client.post(
         "/oda-ekle",
-        data={"oda_no": "103", "tip": "Suit", "kapasite": "4", "gecelik_fiyat": "3000"},
+        data={"oda_no": "103", "tip": "Suit Oda", "kapasite": "4", "gecelik_fiyat": "3000"},
     )
 
     client.post("/oda-durum/2")
@@ -68,9 +68,13 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
         data={
             "kullanici_id": "1",
             "oda_id": "1",
+            "telefon": "05550001122",
             "giris_tarihi": "2026-12-20",
             "cikis_tarihi": "2026-12-23",
             "kisi_sayisi": "2",
+            "tc_no": ["12345678901", "23456789012"],
+            "ad": ["Test", "Misafir"],
+            "soyad": ["Bir", "İki"],
         },
     )
 
@@ -98,11 +102,11 @@ def test_rapor_sayfasi_acilir_ve_dogru_hesaplar(client):
     )
     client.post(
         "/oda-ekle",
-        data={"oda_no": "201", "tip": "Standart", "kapasite": "2", "gecelik_fiyat": "1000"},
+        data={"oda_no": "201", "tip": "Standart Oda", "kapasite": "2", "gecelik_fiyat": "1000"},
     )
     client.post(
         "/oda-ekle",
-        data={"oda_no": "202", "tip": "Lüks", "kapasite": "3", "gecelik_fiyat": "2000"},
+        data={"oda_no": "202", "tip": "Aile Odası", "kapasite": "3", "gecelik_fiyat": "2000"},
     )
     client.post("/oda-durum/2")
 
@@ -111,9 +115,13 @@ def test_rapor_sayfasi_acilir_ve_dogru_hesaplar(client):
         data={
             "kullanici_id": "1",
             "oda_id": "1",
+            "telefon": "05559998877",
             "giris_tarihi": "2026-12-20",
             "cikis_tarihi": "2026-12-23",
             "kisi_sayisi": "2",
+            "tc_no": ["12345678901", "23456789012"],
+            "ad": ["Rapor", "Misafir"],
+            "soyad": ["Bir", "İki"],
         },
     )
 

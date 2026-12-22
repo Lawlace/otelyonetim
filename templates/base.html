@@ -2,23 +2,341 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Otel Yönetim Sistemi</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        if (localStorage.getItem("otelTema") === "aydinlik") {
+            document.documentElement.setAttribute("data-tema", "aydinlik");
+        }
+    </script>
 </head>
 <body>
-    <nav>
-        <a href="/">Ana Sayfa</a>
-        <a href="/odalar">Odalar</a>
-        <a href="/kullanicilar">Kullanıcılar</a>
-        <a href="/musait-odalar">Müsait Odalar</a>
-        <a href="/rezervasyonlar">Rezervasyonlar</a>
-        <a href="/rapor">Rapor</a>
-        <a href="/hakkinda">Hakkında</a>
-        <a href="/giris">Giriş</a>
+    <nav class="ust-menu">
+        <div class="nav-grup">
+            <a href="/" {% if request.path == '/' %}class="aktif"{% endif %}>Ana Sayfa</a>
+            <a href="/odalar" {% if request.path.startswith('/oda') %}class="aktif"{% endif %}>Odalar</a>
+            <a href="/musait-odalar" {% if request.path == '/musait-odalar' %}class="aktif"{% endif %}>Müsait Odalar</a>
+            <a href="/rezervasyonlar" {% if request.path.startswith('/rezervasyon') %}class="aktif"{% endif %}>Rezervasyonlar</a>
+        </div>
+
+        <a class="nav-marka" href="/" aria-label="Ana Sayfa">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="36" viewBox="0 0 31 48" fill="none" aria-hidden="true">
+                <path d="M20.2333 9.03951H16.1611L25.4584 44.5286H5.25067L17.0024 0H12.6672L0 48H3.57036H4.33521H26.3681H29.0578H29.4066H31L20.2333 9.03951Z" fill="currentColor"></path>
+            </svg>
+        </a>
+
+        <div class="nav-grup nav-sag-grup">
+            <a href="/kullanicilar" {% if request.path.startswith('/kullanici') %}class="aktif"{% endif %}>Kullanıcılar</a>
+            <a href="/rapor" {% if request.path == '/rapor' %}class="aktif"{% endif %}>Rapor</a>
+            <a href="/hakkinda" {% if request.path == '/hakkinda' %}class="aktif"{% endif %}>Hakkında</a>
+            {% if session.get("rol") == "admin" %}
+            <a href="/admin" {% if request.path.startswith('/admin') %}class="aktif"{% endif %}>Admin</a>
+            {% endif %}
+            {% if session.get("kullanici_id") %}
+            <span class="nav-kullanici">{{ session.get("kullanici_ad", "Kullanıcı") }}</span>
+            <a class="nav-giris" href="/cikis">Çıkış</a>
+            {% else %}
+            <a class="nav-giris" href="/giris">Giriş Yap</a>
+            {% endif %}
+        </div>
+        <span class="nav-cizgi-takip" id="navCizgiTakip" aria-hidden="true"></span>
     </nav>
 
-    <div class="icerik">
+    <main class="icerik">
         {% block icerik %}{% endblock %}
-    </div>
+    </main>
+
+    <footer class="alt-bilgi" id="altBilgiBar">
+        <div class="alt-bilgi-sol">
+            <button type="button" class="tema-buton" id="temaDegistirButon" aria-label="Temayı değiştir">
+                <svg class="tema-ikon-gunes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                </svg>
+                <svg class="tema-ikon-ay" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="alt-bilgi-orta">
+            <span class="alt-bilgi-marka">&copy; X Yazılım 2026</span>
+        </div>
+        <div class="alt-bilgi-sag">
+            <a class="alt-bilgi-eposta" href="mailto:iletisim@xyazilim.com">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-10 6L2 7"></path>
+                </svg>
+                <span>iletisim@xyazilim.com</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        const nav = document.querySelector(".ust-menu");
+        const takip = document.getElementById("navCizgiTakip");
+        if (!nav || !takip) return;
+
+        const linkler = nav.querySelectorAll(".nav-grup a:not(.nav-giris)");
+        const aktifLink = nav.querySelector(".nav-grup a.aktif");
+
+        function konumHesapla(el) {
+            const navRect = nav.getBoundingClientRect();
+            const elRect = el.getBoundingClientRect();
+            return {
+                left: elRect.left - navRect.left + 8,
+                width: Math.max(16, elRect.width - 16)
+            };
+        }
+
+        function cizgiAyarla(el, animasyonsuz) {
+            if (!el) {
+                takip.style.opacity = "0";
+                return;
+            }
+            const k = konumHesapla(el);
+            if (animasyonsuz) {
+                takip.style.transition = "none";
+            }
+            takip.style.left = k.left + "px";
+            takip.style.width = k.width + "px";
+            takip.style.opacity = "1";
+            if (animasyonsuz) {
+                takip.offsetHeight;
+                takip.style.transition = "";
+            }
+        }
+
+        nav.classList.add("js-takip-aktif");
+
+        const oncekiStr = sessionStorage.getItem("navOncekiKonum");
+        if (aktifLink && oncekiStr) {
+            try {
+                const onceki = JSON.parse(oncekiStr);
+                takip.style.transition = "none";
+                takip.style.left = onceki.left + "px";
+                takip.style.width = onceki.width + "px";
+                takip.style.opacity = "1";
+                takip.offsetHeight;
+                takip.style.transition = "";
+                requestAnimationFrame(function () {
+                    cizgiAyarla(aktifLink, false);
+                });
+            } catch (e) {
+                cizgiAyarla(aktifLink, true);
+            }
+            sessionStorage.removeItem("navOncekiKonum");
+        } else {
+            cizgiAyarla(aktifLink, true);
+        }
+
+        window.addEventListener("resize", function () {
+            cizgiAyarla(nav.querySelector(".nav-grup a.aktif"), true);
+        });
+
+        const icerikKutusu = document.querySelector(".icerik");
+
+        function sayfaGecisiBaslat(hedef, tiklananNavLink) {
+            if (aktifLink) {
+                sessionStorage.setItem("navOncekiKonum", JSON.stringify(konumHesapla(aktifLink)));
+                if (tiklananNavLink) {
+                    aktifLink.classList.remove("aktif");
+                }
+            }
+            if (tiklananNavLink) {
+                tiklananNavLink.classList.add("aktif", "tiklandi");
+                cizgiAyarla(tiklananNavLink, false);
+            }
+            nav.classList.add("nav-gecis");
+            if (icerikKutusu) {
+                icerikKutusu.classList.add("sayfa-cikis");
+            }
+            setTimeout(function () {
+                window.location.href = hedef;
+            }, 210);
+        }
+
+        window.addEventListener("pageshow", function (ev) {
+            if (ev.persisted && icerikKutusu) {
+                icerikKutusu.classList.remove("sayfa-cikis");
+                nav.classList.remove("nav-gecis");
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            const link = e.target.closest("a[href]");
+            if (!link) return;
+            if (link.target && link.target !== "_self") return;
+
+            const hedef = link.getAttribute("href");
+            if (!hedef || !hedef.startsWith("/") || hedef.startsWith("//")) return;
+            if (hedef === window.location.pathname + window.location.search) return;
+
+            e.preventDefault();
+            const navIcindeMi = nav.contains(link) && !link.classList.contains("nav-giris") && !link.classList.contains("nav-marka");
+            sayfaGecisiBaslat(hedef, navIcindeMi ? link : null);
+        });
+    })();
+
+    (function () {
+        /* 1. En alta inildiginde daha fazla kaydirilinca alttan acilan footer */
+        const footer = document.getElementById("altBilgiBar");
+        if (footer) {
+            let dokunmaBaslangicY = null;
+
+            function enAlttaMi() {
+                const scrollY = window.scrollY || window.pageYOffset;
+                const gorunen = window.innerHeight;
+                const toplam = document.documentElement.scrollHeight;
+                return scrollY + gorunen >= toplam - 6;
+            }
+
+            window.addEventListener("wheel", function (e) {
+                if (e.deltaY > 0 && enAlttaMi()) {
+                    footer.classList.add("acik");
+                } else if (e.deltaY < -8) {
+                    footer.classList.remove("acik");
+                }
+            }, { passive: true });
+
+            window.addEventListener("scroll", function () {
+                if (!enAlttaMi()) {
+                    footer.classList.remove("acik");
+                }
+            }, { passive: true });
+
+            window.addEventListener("touchstart", function (e) {
+                if (e.touches && e.touches.length) {
+                    dokunmaBaslangicY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            window.addEventListener("touchmove", function (e) {
+                if (dokunmaBaslangicY === null || !e.touches || !e.touches.length) return;
+                const fark = dokunmaBaslangicY - e.touches[0].clientY;
+                if (fark > 18 && enAlttaMi()) {
+                    footer.classList.add("acik");
+                } else if (fark < -18) {
+                    footer.classList.remove("acik");
+                }
+            }, { passive: true });
+        }
+
+        /* 1b. Karanlik / Aydinlik Tema Secici (Varsayilan: Karanlik) */
+        const temaButon = document.getElementById("temaDegistirButon");
+        if (temaButon) {
+            temaButon.addEventListener("click", function () {
+                const aydinlikMi = document.documentElement.getAttribute("data-tema") === "aydinlik";
+                if (aydinlikMi) {
+                    document.documentElement.removeAttribute("data-tema");
+                    localStorage.setItem("otelTema", "karanlik");
+                } else {
+                    document.documentElement.setAttribute("data-tema", "aydinlik");
+                    localStorage.setItem("otelTema", "aydinlik");
+                }
+            });
+        }
+
+        /* 2. Tum tarih alanlarini Turkce gg.aa.yyyy formatinda calistir (backend YYYY-MM-DD korunur) */
+        function isoToTr(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((iso || "").trim());
+            return m ? (m[3] + "." + m[2] + "." + m[1]) : "";
+        }
+
+        function trToIso(tr) {
+            const temiz = (tr || "").trim();
+            let m = /^(\d{2})[./-](\d{2})[./-](\d{4})$/.exec(temiz);
+            if (m) return m[3] + "-" + m[2] + "-" + m[1];
+            if (/^\d{4}-\d{2}-\d{2}$/.test(temiz)) return temiz;
+            return "";
+        }
+
+        document.querySelectorAll('input[type="date"]').forEach(function (orijinal) {
+            const ad = orijinal.getAttribute("name");
+            const zorunlu = orijinal.hasAttribute("required");
+            const baslangicIso = orijinal.value || "";
+
+            const kutu = document.createElement("div");
+            kutu.className = "tr-tarih-kutu";
+            orijinal.parentNode.insertBefore(kutu, orijinal);
+
+            const gizliIso = document.createElement("input");
+            gizliIso.type = "hidden";
+            gizliIso.name = ad;
+            gizliIso.value = baslangicIso;
+
+            const gosterge = document.createElement("input");
+            gosterge.type = "text";
+            gosterge.className = "tr-tarih-gosterge";
+            gosterge.placeholder = "gg.aa.yyyy";
+            gosterge.inputMode = "numeric";
+            gosterge.maxLength = 10;
+            gosterge.autocomplete = "off";
+            gosterge.value = isoToTr(baslangicIso);
+            if (zorunlu) gosterge.required = true;
+
+            orijinal.removeAttribute("name");
+            orijinal.removeAttribute("required");
+            orijinal.className = "tr-tarih-gizli-picker";
+            orijinal.tabIndex = -1;
+            orijinal.setAttribute("aria-hidden", "true");
+
+            const ikon = document.createElement("span");
+            ikon.className = "tr-tarih-ikon";
+            ikon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>';
+
+            kutu.appendChild(gosterge);
+            kutu.appendChild(gizliIso);
+            kutu.appendChild(orijinal);
+            kutu.appendChild(ikon);
+
+            function takvimAc() {
+                if (typeof orijinal.showPicker === "function") {
+                    try { orijinal.showPicker(); } catch (err) {}
+                } else {
+                    orijinal.focus();
+                }
+            }
+
+            ikon.addEventListener("click", takvimAc);
+            gosterge.addEventListener("click", takvimAc);
+
+            orijinal.addEventListener("change", function () {
+                gizliIso.value = orijinal.value;
+                gosterge.value = isoToTr(orijinal.value);
+                gosterge.setCustomValidity("");
+            });
+
+            gosterge.addEventListener("input", function () {
+                let rakamlar = gosterge.value.replace(/\D/g, "").slice(0, 8);
+                if (rakamlar.length > 4) {
+                    gosterge.value = rakamlar.slice(0, 2) + "." + rakamlar.slice(2, 4) + "." + rakamlar.slice(4);
+                } else if (rakamlar.length > 2) {
+                    gosterge.value = rakamlar.slice(0, 2) + "." + rakamlar.slice(2);
+                } else {
+                    gosterge.value = rakamlar;
+                }
+
+                const iso = trToIso(gosterge.value);
+                gizliIso.value = iso;
+                if (iso) {
+                    orijinal.value = iso;
+                    gosterge.setCustomValidity("");
+                } else if (gosterge.value.length > 0) {
+                    gosterge.setCustomValidity("Lütfen tarihi gg.aa.yyyy formatında girin.");
+                } else {
+                    gosterge.setCustomValidity("");
+                }
+            });
+        });
+    })();
+    </script>
 </body>
 </html>

@@ -9,7 +9,7 @@
 
 <form method="POST" action="/rezervasyon-ekle">
     <p>
-        <label>Misafir:</label><br>
+        <label>Rezervasyonu Yapan Hesap:</label><br>
         <select name="kullanici_id" required>
             {% for k in kullanicilar %}
             <option value="{{ k['id'] }}">{{ k["ad_soyad"] }} ({{ k["eposta"] }})</option>
@@ -18,13 +18,17 @@
     </p>
     <p>
         <label>Oda:</label><br>
-        <select name="oda_id" required>
+        <select name="oda_id" id="oda_secimi" required>
             {% for o in odalar %}
-            <option value="{{ o['id'] }}">
+            <option value="{{ o['id'] }}" data-kapasite="{{ o['kapasite'] }}">
                 Oda {{ o["oda_no"] }} — {{ o["tip"] }} ({{ o["kapasite"] }} Kişi, {{ "%.2f"|format(o["gecelik_fiyat"]) }} TL/gece) [{{ o["durum"] }}]
             </option>
             {% endfor %}
         </select>
+    </p>
+    <p>
+        <label>Oda İletişim Telefonu:</label><br>
+        <input type="text" name="telefon" minlength="10" maxlength="14" required placeholder="Örn: 05551112233">
     </p>
     <p>
         <label>Giriş Tarihi:</label><br>
@@ -36,10 +40,66 @@
     </p>
     <p>
         <label>Kişi Sayısı:</label><br>
-        <input type="number" name="kisi_sayisi" min="1" required>
+        <input type="number" name="kisi_sayisi" id="kisi_sayisi" min="1" value="1" required>
     </p>
+
+    <h3>Konaklayacak Misafir Bilgileri</h3>
+    <div id="misafir-alanlari"></div>
+
     <button type="submit">Rezervasyon Oluştur</button>
 </form>
 
 <p><a href="/rezervasyonlar">← Rezervasyon Listesine Dön</a></p>
+
+<script>
+(function () {
+    const odaSecimi = document.getElementById("oda_secimi");
+    const kisiInput = document.getElementById("kisi_sayisi");
+    const alanlarDiv = document.getElementById("misafir-alanlari");
+
+    function kapasiteGuncelle() {
+        const secili = odaSecimi.options[odaSecimi.selectedIndex];
+        if (!secili) return;
+        const kapasite = parseInt(secili.getAttribute("data-kapasite") || "1", 10);
+        kisiInput.max = kapasite;
+        if (parseInt(kisiInput.value || "1", 10) > kapasite) {
+            kisiInput.value = kapasite;
+        }
+    }
+
+    function misafirAlanlariOlustur() {
+        const adet = Math.max(1, parseInt(kisiInput.value || "1", 10));
+        alanlarDiv.innerHTML = "";
+        for (let i = 1; i <= adet; i++) {
+            const kutu = document.createElement("div");
+            kutu.className = "uyari";
+            kutu.innerHTML = `
+                <strong>${i}. Misafir</strong>
+                <p>
+                    <label>TC Kimlik No (11 Hane):</label><br>
+                    <input type="text" name="tc_no" minlength="11" maxlength="11" pattern="\\d{11}" required placeholder="11 haneli TC No">
+                </p>
+                <p>
+                    <label>Ad:</label><br>
+                    <input type="text" name="ad" minlength="2" required>
+                </p>
+                <p>
+                    <label>Soyad:</label><br>
+                    <input type="text" name="soyad" minlength="2" required>
+                </p>
+            `;
+            alanlarDiv.appendChild(kutu);
+        }
+    }
+
+    odaSecimi.addEventListener("change", function () {
+        kapasiteGuncelle();
+        misafirAlanlariOlustur();
+    });
+    kisiInput.addEventListener("input", misafirAlanlariOlustur);
+
+    kapasiteGuncelle();
+    misafirAlanlariOlustur();
+})();
+</script>
 {% endblock %}

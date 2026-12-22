@@ -1,6 +1,157 @@
 {% extends "base.html" %}
 
 {% block icerik %}
-<h1>Otel Yönetim Sistemi</h1>
-<p>Ana sayfa şablonu.</p>
+<section class="hero-editorial">
+    <form class="yuzen-bar" method="GET" action="/musait-odalar">
+        <div>
+            <label>Giriş Tarihi</label>
+            <input type="date" name="giris_tarihi" required>
+        </div>
+        <div>
+            <label>Çıkış Tarihi</label>
+            <input type="date" name="cikis_tarihi" required>
+        </div>
+        <div>
+            <label>Kişi Sayısı</label>
+            <input type="number" name="kisi_sayisi" min="1" value="2" required>
+        </div>
+        <div>
+            <button type="submit" class="buton-altin">Müsait Oda Ara</button>
+        </div>
+    </form>
+</section>
+
+<div class="bolum-ortali">
+    <span class="ust-etiket">Yönetim Paneli</span>
+    <h2>Hızlı Erişim Menüsü</h2>
+    <div class="bolum-cizgi"></div>
+</div>
+
+<section class="hizli-erisim-grid">
+    <a class="hizli-kart hizli-kart-one-cikan" href="/rezervasyon-ekle">
+        <div class="hizli-kart-ust">
+            <span class="hizli-ikon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v8M8 12h8"></path>
+                </svg>
+            </span>
+            <h3>Yeni Rezervasyon</h3>
+        </div>
+        <p>Oda seçip misafir TC kimlik ve iletişim bilgileriyle hızlı rezervasyon oluşturun.</p>
+    </a>
+
+    <a class="hizli-kart hizli-kart-one-cikan" href="/rezervasyonlar">
+        <div class="hizli-kart-ust">
+            <span class="hizli-ikon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+            </span>
+            <h3>Rezervasyonlar</h3>
+        </div>
+        <p>Aktif rezervasyonları inceleyin, check-in yapın veya iptal işlemlerini yönetin.</p>
+    </a>
+
+    <a class="hizli-kart hizli-kart-one-cikan" href="/odalar">
+        <div class="hizli-kart-ust">
+            <span class="hizli-ikon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7v11"></path>
+                    <path d="M21 18V9a2 2 0 0 0-2-2H5"></path>
+                    <path d="M3 14h18"></path>
+                    <circle cx="7.5" cy="10.5" r="1.5"></circle>
+                </svg>
+            </span>
+            <h3>Odalar</h3>
+        </div>
+        <p>Tüm odaları, kapasiteleri, fiyatları ve anlık Müsait / Dolu / Bakımda durumlarını görüntüleyin.</p>
+    </a>
+
+    <a class="hizli-kart" href="/musait-odalar">
+        <div class="hizli-kart-ust">
+            <span class="hizli-ikon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <path d="M16 2v4M8 2v4M3 10h18"></path>
+                </svg>
+            </span>
+            <h3>Müsait Odalar</h3>
+        </div>
+        <p>Tarih ve kişi sayısına göre boş odaları ve konaklama tutarlarını hesaplayın.</p>
+    </a>
+
+    <a class="hizli-kart" href="/kullanicilar">
+        <div class="hizli-kart-ust">
+            <span class="hizli-ikon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </span>
+            <h3>Kullanıcılar</h3>
+        </div>
+        <p>Kayıtlı misafir ve kullanıcı hesaplarını görüntüleyin veya yeni kayıt ekleyin.</p>
+    </a>
+
+    <a class="hizli-kart" href="/rapor">
+        <div class="hizli-kart-ust">
+            <span class="hizli-ikon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18"></path>
+                    <path d="M18 17V9M13 17V5M8 17v-3"></path>
+                </svg>
+            </span>
+            <h3>Doluluk ve Gelir Raporu</h3>
+        </div>
+        <p>Otelin doluluk oranını, oda dağılımını ve toplam beklenen gelirini takip edin.</p>
+    </a>
+</section>
+
+<div class="bolum-ortali">
+    <span class="ust-etiket">Konaklama Koleksiyonları</span>
+    <h2>Oda Tiplerimiz</h2>
+    <div class="bolum-cizgi"></div>
+</div>
+
+<section class="oda-vitrin-grid">
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/standart-oda.webp') }}" alt="Standart Oda">
+        <div class="oda-kart-govde">
+            <h3>Standart Oda</h3>
+            <p>Çift kişilik konforlu yatak, doğal gün ışığı alan ferah tasarım ve temel konaklama olanakları.</p>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/ikiz-oda.webp') }}" alt="İkiz Yataklı Standart Oda">
+        <div class="oda-kart-govde">
+            <h3>Standart Oda (Twin)</h3>
+            <p>İki ayrı tek kişilik yatak düzeniyle arkadaş grupları ve iş seyahatleri için ideal seçim.</p>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/aile-odasi.webp') }}" alt="Aile Odası">
+        <div class="oda-kart-govde">
+            <h3>Aile Odası</h3>
+            <p>Geniş çift kişilik yatağa ek oturma ve dinlenme köşesiyle aileler için ekstra yaşam alanı.</p>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+
+    <article class="oda-kart">
+        <img src="{{ url_for('static', filename='images/suit-oda.webp') }}" alt="Suit Oda">
+        <div class="oda-kart-govde">
+            <h3>Suit Oda</h3>
+            <p>Özel çalışma alanı, geniş giyinme bölümü ve üst segment konfor sunan en prestijli oda tipimiz.</p>
+            <a class="buton" href="/musait-odalar">Müsaitlik Bak</a>
+        </div>
+    </article>
+</section>
 {% endblock %}

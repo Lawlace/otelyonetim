@@ -4,12 +4,24 @@ from db import baglan
 
 bp_oda = Blueprint("oda", __name__)
 
-
-ODA_TIPLERI = ("Standart", "Lüks", "Suit")
+VARSAYILAN_ODA_TIPLERI = ("Standart Oda", "Aile Odası", "Suit Oda")
 ODA_DURUMLARI = ("Müsait", "Dolu", "Bakımda")
 
 
-def _oda_form_dogrula(form):
+def _oda_tiplerini_getir(baglanti):
+    """oda_tipleri tablosu varsa oradan, yoksa varsayılan tipleri döndürür."""
+    tablo = baglanti.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='oda_tipleri'"
+    ).fetchone()
+    if tablo:
+        kayitlar = baglanti.execute("SELECT ad FROM oda_tipleri ORDER BY id").fetchall()
+        if kayitlar:
+            return [satir["ad"] for satir in kayitlar]
+    return list(VARSAYILAN_ODA_TIPLERI)
+
+
+def _oda_form_dogrula(form, gecerli_tipler):
+    """Oda ekleme ve güncelleme formlarındaki ortak alanları doğrular."""
     oda_no = form.get("oda_no", "").strip()
     tip = form.get("tip", "").strip()
     kapasite_str = form.get("kapasite", "").strip()
@@ -18,7 +30,7 @@ def _oda_form_dogrula(form):
     if not oda_no or not tip or not kapasite_str or not fiyat_str:
         return None, "Lütfen tüm alanları doldurun."
 
-    if tip not in ODA_TIPLERI:
+    if tip not in gecerli_tipler:
         return None, "Geçersiz oda tipi seçildi."
 
     try:
@@ -48,19 +60,29 @@ def oda_listesi():
 
 @bp_oda.route("/oda-ekle", methods=["GET", "POST"])
 def oda_ekle():
-    if request.method == "POST":
-        veri, hata = _oda_form_dogrula(request.form)
-        if hata:
-            return render_template("oda_ekle.html", hata=hata), 400
+    baglanti = baglan()
+    oda_tipleri = _oda_tiplerini_getir(baglanti)
 
-        baglanti = baglan()
+    if request.method == "POST":
+        veri, hata = _oda_form_dogrula(request.form, oda_tipleri)
+        if hata:
+            baglanti.close()
+            return (
+                render_template("oda_ekle.html", oda_tipleri=oda_tipleri, hata=hata),
+                400,
+            )
+
         mevcut = baglanti.execute(
             "SELECT id FROM odalar WHERE oda_no = ?", (veri["oda_no"],)
         ).fetchone()
         if mevcut:
             baglanti.close()
             return (
-                render_template("oda_ekle.html", hata="Bu oda numarası zaten kayıtlı."),
+                render_template(
+                    "oda_ekle.html",
+                    oda_tipleri=oda_tipleri,
+                    hata="Bu oda numarası zaten kayıtlı.",
+                ),
                 400,
             )
 
@@ -72,7 +94,8 @@ def oda_ekle():
         baglanti.close()
         return redirect("/odalar")
 
-    return render_template("oda_ekle.html")
+    baglanti.close()
+    return render_template("oda_ekle.html", oda_tipleri=oda_tipleri)
 
 
 @bp_oda.route("/oda-guncelle/<int:oda_id>", methods=["GET", "POST"])
@@ -83,15 +106,27 @@ def oda_guncelle(oda_id):
         baglanti.close()
         return "Oda bulunamadı.", 404
 
+    oda_tipleri = _oda_tiplerini_getir(baglanti)
+    if oda["tip"] not in oda_tipleri:
+        oda_tipleri.append(oda["tip"])
+
     if request.method == "POST":
-        veri, hata = _oda_form_dogrula(request.form)
+        veri, hata = _oda_form_dogrula(request.form, oda_tipleri)
         durum = request.form.get("durum", oda["durum"]).strip()
         if not hata and durum not in ODA_DURUMLARI:
             hata = "Geçersiz oda durumu seçildi."
 
         if hata:
             baglanti.close()
-            return render_template("oda_guncelle.html", oda=oda, hata=hata), 400
+            return (
+                render_template(
+                    "oda_guncelle.html",
+                    oda=oda,
+                    oda_tipleri=oda_tipleri,
+                    hata=hata,
+                ),
+                400,
+            )
 
         cakisan = baglanti.execute(
             "SELECT id FROM odalar WHERE oda_no = ? AND id != ?",
@@ -103,6 +138,7 @@ def oda_guncelle(oda_id):
                 render_template(
                     "oda_guncelle.html",
                     oda=oda,
+                    oda_tipleri=oda_tipleri,
                     hata="Bu oda numarası başka bir odada kullanılıyor.",
                 ),
                 400,
@@ -124,7 +160,7 @@ def oda_guncelle(oda_id):
         return redirect("/odalar")
 
     baglanti.close()
-    return render_template("oda_guncelle.html", oda=oda)
+    return render_template("oda_guncelle.html", oda=oda, oda_tipleri=oda_tipleri)
 
 
 @bp_oda.post("/oda-durum/<int:oda_id>")

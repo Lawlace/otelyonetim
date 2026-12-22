@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 
 {% block icerik %}
+{% set admin_mi = (not session.get("rol")) or (session.get("rol") == "admin") %}
 <h1>Odalar</h1>
 
+{% if admin_mi %}
 <p><a class="buton" href="/oda-ekle">+ Yeni Oda Ekle</a></p>
+{% endif %}
 
 {% if odalar %}
 <table>
@@ -14,7 +17,9 @@
             <th>Kapasite</th>
             <th>Gecelik Fiyat</th>
             <th>Durum</th>
+            {% if admin_mi %}
             <th>İşlemler</th>
+            {% endif %}
         </tr>
     </thead>
     <tbody>
@@ -24,7 +29,16 @@
             <td>{{ oda["tip"] }}</td>
             <td>{{ oda["kapasite"] }} Kişi</td>
             <td>{{ "%.2f"|format(oda["gecelik_fiyat"]) }} TL</td>
-            <td>{{ oda["durum"] }}</td>
+            <td>
+                {% if oda["durum"] == "Müsait" %}
+                <span class="rozet">{{ oda["durum"] }}</span>
+                {% elif oda["durum"] == "Dolu" %}
+                <span class="rozet rozet-altin">{{ oda["durum"] }}</span>
+                {% else %}
+                <span class="rozet rozet-hata">{{ oda["durum"] }}</span>
+                {% endif %}
+            </td>
+            {% if admin_mi %}
             <td>
                 <a href="/oda-guncelle/{{ oda['id'] }}">Düzenle</a>
                 <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
@@ -42,6 +56,7 @@
                     <button type="submit">Sil</button>
                 </form>
             </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>
