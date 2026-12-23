@@ -106,6 +106,58 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
     assert "<td>102</td>" not in html
 
 
+def test_tarihli_arama_bugunku_dolu_durumuna_degil_cakismaya_bakar(client):
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "301", "tip": "Standart Oda", "kapasite": "2", "gecelik_fiyat": "1000"},
+    )
+    client.post(
+        "/oda-ekle",
+        data={"oda_no": "302", "tip": "Aile Odası", "kapasite": "2", "gecelik_fiyat": "2000"},
+    )
+    client.post("/oda-durum/1", data={"durum": "Dolu"})
+    client.post("/oda-durum/2", data={"durum": "Bakımda"})
+    client.post(
+        "/kullanici-ekle",
+        data={"ad_soyad": "Test Misafir", "eposta": "t@otel.com", "telefon": "05550001122", "sifre": "1234"},
+    )
+    with client.session_transaction() as oturum:
+        oturum["kullanici_id"] = 1
+
+    def rez(giris, cikis):
+        return client.post(
+            "/rezervasyon-ekle",
+            data={
+                "oda_id": "1",
+                "telefon": "05550001122",
+                "giris_tarihi": giris,
+                "cikis_tarihi": cikis,
+                "kisi_sayisi": "1",
+                "tc_no": ["12345678901"],
+                "ad": ["Test"],
+                "soyad": ["Misafir"],
+            },
+        )
+
+    def ara(giris, cikis):
+        return client.get(
+            f"/musait-odalar?giris_tarihi={giris}&cikis_tarihi={cikis}&kisi_sayisi=1"
+        ).get_data(as_text=True)
+
+    bos_aralik = ara(_gun(10), _gun(12))
+    assert "<td>301</td>" in bos_aralik
+    assert "<td>302</td>" not in bos_aralik
+    assert rez(_gun(10), _gun(12)).status_code == 302
+
+    cakisan = ara(_gun(11), _gun(13))
+    assert "<td>301</td>" not in cakisan
+
+    assert "<td>301</td>" in ara(_gun(12), _gun(14))
+
+    client.post("/rezervasyon-iptal/1")
+    assert "<td>301</td>" in ara(_gun(11), _gun(13))
+
+
 def test_rapor_sayfasi_acilir_ve_dogru_hesaplar(client):
     client.post(
         "/kullanici-ekle",

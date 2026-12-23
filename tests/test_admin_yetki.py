@@ -1,5 +1,8 @@
 def test_giris_yapmadan_korumali_sayfalara_erisilemez(anon_client):
     assert anon_client.get("/giris").status_code == 200
+    kaldirilan = anon_client.get("/sifremi-unuttum")
+    assert kaldirilan.status_code == 302
+    assert kaldirilan.headers["Location"].endswith("/giris")
 
     korumali_yollar = [
         "/",

@@ -86,41 +86,6 @@ def kullanici_cikis():
     return redirect("/giris")
 
 
-@bp_kullanici.route("/sifremi-unuttum", methods=["GET", "POST"])
-def sifremi_unuttum():
-    if request.method == "POST":
-        eposta = request.form.get("eposta", "").strip().lower()
-        yeni_sifre = request.form.get("yeni_sifre", "").strip()
-
-        if not eposta or not yeni_sifre:
-            return render_template("sifremi_unuttum.html", hata="Lütfen tüm alanları doldurun."), 400
-
-        baglanti = baglan()
-        kullanici = baglanti.execute(
-            "SELECT id FROM kullanicilar WHERE eposta = ?", (eposta,)
-        ).fetchone()
-
-        if kullanici is None:
-            baglanti.close()
-            return (
-                render_template(
-                    "sifremi_unuttum.html",
-                    hata="Bu e-posta ile kayıtlı kullanıcı bulunamadı.",
-                ),
-                404,
-            )
-
-        baglanti.execute(
-            "UPDATE kullanicilar SET sifre = ? WHERE eposta = ?",
-            (yeni_sifre, eposta),
-        )
-        baglanti.commit()
-        baglanti.close()
-        return render_template("sifremi_unuttum.html", basari="Şifreniz başarıyla güncellendi.")
-
-    return render_template("sifremi_unuttum.html")
-
-
 @bp_kullanici.post("/kullanici-sil/<int:kullanici_id>")
 def kullanici_sil(kullanici_id):
     baglanti = baglan()

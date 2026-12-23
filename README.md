@@ -1,6 +1,6 @@
 # Otel Rezervasyon Yönetim Sistemi
 
-Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + CSS3 tabanlı, rol yetkili **15 sayfalık** Otel Rezervasyon Yönetim Sistemi.
+Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + CSS3 tabanlı, rol yetkili **14 sayfalık** Otel Rezervasyon Yönetim Sistemi.
 
 ## Kurulum ve Çalıştırma
 
@@ -54,25 +54,24 @@ Kod kapsama (coverage) raporu ile çalıştırmak için:
 pytest --cov=.
 ```
 
-## Sayfa Listesi (15 Sayfa)
+## Sayfa Listesi (14 Sayfa)
 
 | # | Şablon | URL Adresi | Açıklama |
 | :--- | :--- | :--- | :--- |
 | 1 | `anasayfa.html` | `GET /` | Hızlı erişim menüsü, müsait oda arama çubuğu ve fotoğraflı oda vitrini |
 | 2 | `hakkinda.html` | `GET /hakkinda` | Otel kuralları, oda tipleri ve 7+ gece %10 indirim bilgisi |
 | 3 | `giris.html` | `GET, POST /giris` | Kullanıcı ve yönetici giriş sayfası (`GET /cikis` ile oturum kapatma) |
-| 4 | `sifremi_unuttum.html` | `GET, POST /sifremi-unuttum` | E-posta doğrulamalı şifre yenileme sayfası |
-| 5 | `kullanicilar.html` | `GET /kullanicilar` | Kayıtlı kullanıcı ve rol listesi (Admin) |
-| 6 | `kullanici_ekle.html` | `GET, POST /kullanici-ekle` | Rol seçimiyle (`kullanici` / `admin`) yeni kullanıcı ekleme formu (Admin) |
-| 7 | `admin.html` | `GET /admin` | Özet istatistik kartları, hızlı yönetim ve dinamik oda tipi ekleme/silme paneli (Admin) |
-| 8 | `musait_odalar.html` | `GET /musait-odalar` | Tarih ve kişi sayısına göre müsait oda arama ve fiyat hesaplama |
-| 9 | `rapor.html` | `GET /rapor` | Otel doluluk oranı, oda tipi dağılımı ve beklenen gelir raporu (Admin) |
-| 10 | `odalar.html` | `GET /odalar` | Oda listesi ve admin için durum değiştirme (`Müsait` / `Dolu` / `Bakımda`) / silme |
-| 11 | `oda_ekle.html` | `GET, POST /oda-ekle` | Dinamik oda tiplerine bağlı yeni oda ekleme formu (Admin) |
-| 12 | `oda_guncelle.html` | `GET, POST /oda-guncelle/<id>` | Oda bilgisi ve durum düzenleme formu (Admin) |
-| 13 | `rezervasyonlar.html` | `GET /rezervasyonlar` | Tüm rezervasyonların listesi |
-| 14 | `rezervasyon_ekle.html` | `GET, POST /rezervasyon-ekle` | İletişim telefonu ve kişi sayısı kadar 11 hane TC kimlikli misafir kaydıyla rezervasyon oluşturma |
-| 15 | `rezervasyon_detay.html` | `GET /rezervasyon/<id>` | Tekil rezervasyon detayı, kayıtlı misafir listesi, Check-in ve İptal ekranı |
+| 4 | `kullanicilar.html` | `GET /kullanicilar` | Kayıtlı kullanıcı ve rol listesi (Admin) |
+| 5 | `kullanici_ekle.html` | `GET, POST /kullanici-ekle` | Rol seçimiyle (`kullanici` / `admin`) yeni kullanıcı ekleme formu (Admin) |
+| 6 | `admin.html` | `GET /admin` | Özet istatistik kartları, hızlı yönetim ve dinamik oda tipi ekleme/silme paneli (Admin) |
+| 7 | `musait_odalar.html` | `GET /musait-odalar` | Tarih ve kişi sayısına göre müsait oda arama ve fiyat hesaplama |
+| 8 | `rapor.html` | `GET /rapor` | Otel doluluk oranı, oda tipi dağılımı ve beklenen gelir raporu (Admin) |
+| 9 | `odalar.html` | `GET /odalar` | Oda listesi ve admin için durum değiştirme (`Müsait` / `Dolu` / `Bakımda`) / silme |
+| 10 | `oda_ekle.html` | `GET, POST /oda-ekle` | Dinamik oda tiplerine bağlı yeni oda ekleme formu (Admin) |
+| 11 | `oda_guncelle.html` | `GET, POST /oda-guncelle/<id>` | Oda bilgisi ve durum düzenleme formu (Admin) |
+| 12 | `rezervasyonlar.html` | `GET /rezervasyonlar` | Tüm rezervasyonların listesi |
+| 13 | `rezervasyon_ekle.html` | `GET, POST /rezervasyon-ekle` | İletişim telefonu ve kişi sayısı kadar 11 hane TC kimlikli misafir kaydıyla rezervasyon oluşturma |
+| 14 | `rezervasyon_detay.html` | `GET /rezervasyon/<id>` | Tekil rezervasyon detayı, kayıtlı misafir listesi, Check-in ve İptal ekranı |
 
 ## Ekip Görev Dağılımı
 

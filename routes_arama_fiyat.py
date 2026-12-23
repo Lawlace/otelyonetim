@@ -109,7 +109,7 @@ def musait_odalar():
         uygun_odalar_db = baglanti.execute(
             """
             SELECT * FROM odalar o
-            WHERE o.durum = 'Müsait'
+            WHERE o.durum != 'Bakımda'
               AND o.kapasite >= ?
               AND o.id NOT IN (
                   SELECT r.oda_id FROM rezervasyonlar r
