@@ -9,7 +9,6 @@ ODA_DURUMLARI = ("Müsait", "Dolu", "Bakımda")
 
 
 def _oda_tiplerini_getir(baglanti):
-    """oda_tipleri tablosu varsa oradan, yoksa varsayılan tipleri döndürür."""
     tablo = baglanti.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='oda_tipleri'"
     ).fetchone()
@@ -21,7 +20,6 @@ def _oda_tiplerini_getir(baglanti):
 
 
 def _oda_form_dogrula(form, gecerli_tipler):
-    """Oda ekleme ve güncelleme formlarındaki ortak alanları doğrular."""
     oda_no = form.get("oda_no", "").strip()
     tip = form.get("tip", "").strip()
     kapasite_str = form.get("kapasite", "").strip()
@@ -182,6 +180,27 @@ def oda_durum_degistir(oda_id):
 @bp_oda.post("/oda-sil/<int:oda_id>")
 def oda_sil(oda_id):
     baglanti = baglan()
+    oda = baglanti.execute(
+        "SELECT id, oda_no, durum FROM odalar WHERE id = ?",
+        (oda_id,),
+    ).fetchone()
+
+    if oda is None:
+        baglanti.close()
+        return redirect("/odalar")
+
+    if oda["durum"] == "Dolu":
+        odalar = baglanti.execute("SELECT * FROM odalar ORDER BY oda_no").fetchall()
+        baglanti.close()
+        return (
+            render_template(
+                "odalar.html",
+                odalar=odalar,
+                hata="Dolu odalar silinemez.",
+            ),
+            400,
+        )
+
     baglanti.execute("DELETE FROM odalar WHERE id = ?", (oda_id,))
     baglanti.commit()
     baglanti.close()
