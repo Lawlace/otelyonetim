@@ -4,6 +4,10 @@
 {% set admin_mi = (not session.get("rol")) or (session.get("rol") == "admin") %}
 <h1>Odalar</h1>
 
+{% if hata %}
+<div class="uyari uyari-hata"><strong>{{ hata }}</strong></div>
+{% endif %}
+
 {% if admin_mi %}
 <p><a class="buton" href="/oda-ekle">+ Yeni Oda Ekle</a></p>
 {% endif %}
