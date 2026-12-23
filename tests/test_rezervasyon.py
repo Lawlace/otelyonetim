@@ -151,7 +151,7 @@ def test_rezervasyon_detay_sayfasi_ve_iptal_islemi(client):
     assert '<span class="rozet rozet-altin">Dolu</span>' not in odalar_musait_html
 
 
-def test_rezervasyon_checkout_odayi_tekrar_musait_yapar(client):
+def test_rezervasyon_checkout_odayi_bakim_listesine_dusurur(client):
     _ornek_veri_ekle(client)
     client.post(
         "/rezervasyon-ekle",
@@ -163,6 +163,17 @@ def test_rezervasyon_checkout_odayi_tekrar_musait_yapar(client):
     cikis = client.post("/rezervasyon-cikis/1", follow_redirects=True)
     assert cikis.status_code == 200
     assert "Çıkış Yapıldı" in cikis.get_data(as_text=True)
+
+    panel_html = client.get("/kat-gorevlisi").get_data(as_text=True)
+    assert "<strong>101</strong>" in panel_html
+    assert "Bakımda (Temizlik Gerekli)" in panel_html
+
+    temizlik = client.post(
+        "/oda-durum/1",
+        data={"durum": "Müsait", "hedef": "/kat-gorevlisi"},
+        follow_redirects=True,
+    )
+    assert temizlik.status_code == 200
     assert '<span class="rozet rozet-altin">Dolu</span>' not in client.get("/odalar").get_data(as_text=True)
 
 

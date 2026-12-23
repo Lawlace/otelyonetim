@@ -24,7 +24,7 @@ def kullanici_ekle():
         sifre = request.form.get("sifre", "").strip()
         rol = request.form.get("rol", "kullanici").strip() or "kullanici"
 
-        if rol not in ("kullanici", "admin"):
+        if rol not in ("kullanici", "kat_gorevlisi", "admin"):
             rol = "kullanici"
 
         if not ad_soyad or not eposta or not telefon or not sifre:
@@ -75,6 +75,8 @@ def kullanici_giris():
         session["rol"] = kullanici["rol"]
         if kullanici["rol"] == "admin":
             return redirect("/admin")
+        if kullanici["rol"] == "kat_gorevlisi":
+            return redirect("/kat-gorevlisi")
         return redirect("/")
 
     return render_template("giris.html")
