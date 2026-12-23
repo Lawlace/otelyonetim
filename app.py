@@ -27,8 +27,20 @@ ADMIN_ONEK_YOLLAR = (
     "/kullanici-sil/",
     "/oda-guncelle/",
     "/oda-sil/",
-    "/oda-durum/",
 )
+
+
+def _yetkisiz_yaniti(mesaj):
+    return (
+        render_template_string(
+            '{% extends "base.html" %}{% block icerik %}'
+            "<h1>Erişim Engellendi</h1>"
+            f'<div class="uyari uyari-hata"><strong>{mesaj}</strong></div>'
+            '<p><a class="buton" href="/">Ana Sayfaya Dön</a></p>'
+            "{% endblock %}"
+        ),
+        403,
+    )
 
 
 @app.before_request
@@ -40,17 +52,18 @@ def oturum_ve_yetki_kontrolu():
     if "kullanici_id" not in session:
         return redirect("/giris")
 
+    rol = session.get("rol")
+
     if yol in ADMIN_TAM_YOLLAR or yol.startswith(ADMIN_ONEK_YOLLAR):
-        if session.get("rol") != "admin":
-            return (
-                render_template_string(
-                    '{% extends "base.html" %}{% block icerik %}'
-                    "<h1>Erişim Engellendi</h1>"
-                    '<div class="uyari uyari-hata"><strong>Bu sayfaya erişim yetkiniz yok. Yalnızca yöneticiler erişebilir.</strong></div>'
-                    '<p><a class="buton" href="/">Ana Sayfaya Dön</a></p>'
-                    "{% endblock %}"
-                ),
-                403,
+        if rol != "admin":
+            return _yetkisiz_yaniti(
+                "Bu sayfaya erişim yetkiniz yok. Yalnızca yöneticiler erişebilir."
+            )
+
+    if yol == "/kat-gorevlisi" or yol.startswith("/oda-durum/"):
+        if rol not in ("admin", "kat_gorevlisi"):
+            return _yetkisiz_yaniti(
+                "Bu sayfaya erişim yetkiniz yok. Yalnızca yönetici ve kat görevlisi erişebilir."
             )
 
     return None

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block icerik %}
+<h1>Kat Görevlisi Temizlik ve Bakım Paneli</h1>
+
+<div class="hizli-erisim-grid">
+    <div class="hizli-kart hizli-kart-one-cikan">
+        <h3>Bakım / Temizlik Gerekli</h3>
+        <p><strong>{{ ozet.bakim_gereken }}</strong> oda temizlik veya bakım bekliyor</p>
+    </div>
+    <div class="hizli-kart">
+        <h3>Temiz ve Müsait Odalar</h3>
+        <p><strong>{{ ozet.musait }}</strong> oda konaklamaya hazır</p>
+    </div>
+    <div class="hizli-kart">
+        <h3>Konaklama Devam Eden</h3>
+        <p><strong>{{ ozet.dolu }}</strong> dolu oda (çıkış sonrası bu listeye düşer)</p>
+    </div>
+</div>
+
+<h2>Bakım ve Temizlik Gerekli Odalar</h2>
+{% if bakim_gereken_odalar %}
+<table>
+    <thead>
+        <tr>
+            <th>Oda No</th>
+            <th>Oda Tipi</th>
+            <th>Kapasite</th>
+            <th>Durum</th>
+            <th>Kat Görevlisi İşlemi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for oda in bakim_gereken_odalar %}
+        <tr>
+            <td><strong>{{ oda["oda_no"] }}</strong></td>
+            <td>{{ oda["tip"] }}</td>
+            <td>{{ oda["kapasite"] }} Kişi</td>
+            <td><span class="rozet rozet-hata">Bakımda (Temizlik Gerekli)</span></td>
+            <td>
+                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="margin:0;">
+                    <input type="hidden" name="durum" value="Müsait">
+                    <input type="hidden" name="hedef" value="/kat-gorevlisi">
+                    <button type="submit" class="buton-altin">Temizlik Bitti — Müsait Yap</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-basari">Şu anda temizlik veya bakım bekleyen oda bulunmuyor.</div>
+{% endif %}
+
+<h2>Müsait Odalar (Bakıma Alınabilir)</h2>
+{% if musait_odalar %}
+<table>
+    <thead>
+        <tr>
+            <th>Oda No</th>
+            <th>Oda Tipi</th>
+            <th>Kapasite</th>
+            <th>Durum</th>
+            <th>Kat Görevlisi İşlemi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for oda in musait_odalar %}
+        <tr>
+            <td>{{ oda["oda_no"] }}</td>
+            <td>{{ oda["tip"] }}</td>
+            <td>{{ oda["kapasite"] }} Kişi</td>
+            <td><span class="rozet">Müsait</span></td>
+            <td>
+                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="margin:0;">
+                    <input type="hidden" name="durum" value="Bakımda">
+                    <input type="hidden" name="hedef" value="/kat-gorevlisi">
+                    <button type="submit">Bakıma / Temizliğe Al</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Şu anda müsait durumda oda bulunmuyor.</div>
+{% endif %}
+
+<h2>Dolu Odalar (Konaklama Devam Ediyor)</h2>
+{% if dolu_odalar %}
+<table>
+    <thead>
+        <tr>
+            <th>Oda No</th>
+            <th>Oda Tipi</th>
+            <th>Kapasite</th>
+            <th>Durum</th>
+            <th>Bilgi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for oda in dolu_odalar %}
+        <tr>
+            <td>{{ oda["oda_no"] }}</td>
+            <td>{{ oda["tip"] }}</td>
+            <td>{{ oda["kapasite"] }} Kişi</td>
+            <td><span class="rozet rozet-altin">Dolu</span></td>
+            <td>Misafir çıkışı (Check-out) yapıldığında otomatik bakım listesine düşer</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="uyari uyari-bilgi">Şu anda konaklama devam eden dolu oda bulunmuyor.</div>
+{% endif %}
+{% endblock %}

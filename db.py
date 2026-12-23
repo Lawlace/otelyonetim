@@ -97,6 +97,18 @@ def init_db(db_yolu="otel.db"):
         [(a[1],) for a in varsayilan_adminler],
     )
 
+    baglanti.execute(
+        """
+        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        ("Kat Görevlisi", "katgorevlisi@otel.com", "05001112233", "gorevli123", "kat_gorevlisi"),
+    )
+    baglanti.execute(
+        "UPDATE kullanicilar SET rol = 'kat_gorevlisi' WHERE eposta = ?",
+        ("katgorevlisi@otel.com",),
+    )
+
     oda_tipi_sayisi = baglanti.execute("SELECT COUNT(*) FROM oda_tipleri").fetchone()[0]
     if oda_tipi_sayisi == 0:
         varsayilan_tipler = [

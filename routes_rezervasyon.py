@@ -340,7 +340,17 @@ def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
             "UPDATE odalar SET durum = 'Dolu' WHERE id = ?",
             (oda_id,),
         )
-    elif yeni_durum in ("İptal Edildi", "Çıkış Yapıldı"):
+    elif yeni_durum == "Çıkış Yapıldı":
+        aktif_konaklama = baglanti.execute(
+            "SELECT COUNT(*) FROM rezervasyonlar WHERE oda_id = ? AND durum = 'Giriş Yapıldı'",
+            (oda_id,),
+        ).fetchone()[0]
+        if aktif_konaklama == 0:
+            baglanti.execute(
+                "UPDATE odalar SET durum = 'Bakımda' WHERE id = ? AND durum = 'Dolu'",
+                (oda_id,),
+            )
+    elif yeni_durum == "İptal Edildi":
         aktif_konaklama = baglanti.execute(
             "SELECT COUNT(*) FROM rezervasyonlar WHERE oda_id = ? AND durum = 'Giriş Yapıldı'",
             (oda_id,),

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect
+from flask import Blueprint, render_template, request, redirect, session
 from db import baglan
 
 
@@ -161,20 +161,66 @@ def oda_guncelle(oda_id):
     return render_template("oda_guncelle.html", oda=oda, oda_tipleri=oda_tipleri)
 
 
+@bp_oda.get("/kat-gorevlisi")
+def kat_gorevlisi_paneli():
+    baglanti = baglan()
+    odalar_db = baglanti.execute("SELECT * FROM odalar ORDER BY oda_no").fetchall()
+    baglanti.close()
+
+    tum_odalar = [dict(satir) for satir in odalar_db]
+    bakim_gereken_odalar = [o for o in tum_odalar if o["durum"] == "Bakımda"]
+    musait_odalar = [o for o in tum_odalar if o["durum"] == "Müsait"]
+    dolu_odalar = [o for o in tum_odalar if o["durum"] == "Dolu"]
+
+    ozet = {
+        "toplam_oda": len(tum_odalar),
+        "bakim_gereken": len(bakim_gereken_odalar),
+        "musait": len(musait_odalar),
+        "dolu": len(dolu_odalar),
+    }
+    return render_template(
+        "kat_gorevlisi.html",
+        ozet=ozet,
+        bakim_gereken_odalar=bakim_gereken_odalar,
+        musait_odalar=musait_odalar,
+        dolu_odalar=dolu_odalar,
+    )
+
+
 @bp_oda.post("/oda-durum/<int:oda_id>")
 def oda_durum_degistir(oda_id):
+    hedef = request.form.get("hedef", "/odalar").strip()
+    if hedef not in ("/odalar", "/kat-gorevlisi"):
+        hedef = "/odalar"
+
+    rol = session.get("rol")
+    secilen_durum = request.form.get("durum", "").strip()
+
     baglanti = baglan()
     oda = baglanti.execute("SELECT durum FROM odalar WHERE id = ?", (oda_id,)).fetchone()
-    if oda is not None:
-        secilen_durum = request.form.get("durum", "").strip()
+    if oda is None:
+        baglanti.close()
+        return redirect(hedef)
+
+    if rol == "kat_gorevlisi":
+        if oda["durum"] == "Dolu" or secilen_durum == "Dolu":
+            baglanti.close()
+            return "Kat görevlisi dolu odalar üzerinde işlem yapamaz ve odayı dolu durumuna getiremez.", 403
+
+        if secilen_durum in ("Müsait", "Bakımda"):
+            yeni_durum = secilen_durum
+        else:
+            yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
+    else:
         if secilen_durum in ODA_DURUMLARI:
             yeni_durum = secilen_durum
         else:
             yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
-        baglanti.execute("UPDATE odalar SET durum = ? WHERE id = ?", (yeni_durum, oda_id))
-        baglanti.commit()
+
+    baglanti.execute("UPDATE odalar SET durum = ? WHERE id = ?", (yeni_durum, oda_id))
+    baglanti.commit()
     baglanti.close()
-    return redirect("/odalar")
+    return redirect(hedef)
 
 
 @bp_oda.post("/oda-sil/<int:oda_id>")

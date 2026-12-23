@@ -68,3 +68,14 @@ def user_client(tmp_path):
         data={"eposta": "misafir@otel.com", "sifre": "1234"},
     )
     return istemci
+
+
+@pytest.fixture
+def gorevli_client(tmp_path):
+    _test_uygulamasi_hazirla(tmp_path, "gorevli_otel.db")
+    istemci = flask_app.test_client()
+    istemci.post(
+        "/giris",
+        data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"},
+    )
+    return istemci

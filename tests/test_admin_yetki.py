@@ -58,6 +58,7 @@ def test_normal_kullanici_genel_sayfalara_girer_admin_sayfalarindan_engellenir(u
 
     yasakli_get_yollari = [
         "/admin",
+        "/kat-gorevlisi",
         "/kullanicilar",
         "/kullanici-ekle",
         "/oda-ekle",
@@ -184,3 +185,86 @@ def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client)
     bosa_cikan_sil = admin_client.post("/admin/oda-tipi-sil/4", follow_redirects=True)
     assert bosa_cikan_sil.status_code == 200
     assert "<strong>Bahçe Süiti</strong>" not in bosa_cikan_sil.get_data(as_text=True)
+
+
+def test_kat_gorevlisi_girisi_yetki_sinirlari_ve_temizlik_akisi(anon_client):
+    giris_yanit = anon_client.post(
+        "/giris",
+        data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"},
+    )
+    assert giris_yanit.status_code == 302
+    assert giris_yanit.headers["Location"].endswith("/kat-gorevlisi")
+
+    with anon_client.session_transaction() as oturum:
+        assert oturum.get("rol") == "kat_gorevlisi"
+
+    assert anon_client.get("/kat-gorevlisi").status_code == 200
+    assert anon_client.get("/odalar").status_code == 200
+
+    yasakli_admin_get = ["/admin", "/kullanicilar", "/kullanici-ekle", "/oda-ekle", "/oda-guncelle/1", "/rapor"]
+    for yol in yasakli_admin_get:
+        assert anon_client.get(yol).status_code == 403
+
+    yasakli_admin_post = [
+        "/admin/oda-tipi-ekle",
+        "/admin/oda-tipi-sil/1",
+        "/kullanici-ekle",
+        "/kullanici-sil/1",
+        "/oda-ekle",
+        "/oda-sil/1",
+    ]
+    for yol in yasakli_admin_post:
+        assert anon_client.post(yol).status_code == 403
+
+
+def test_kat_gorevlisi_sadece_bakim_ve_musait_gecisi_yapabilir(tmp_path):
+    import sqlite3
+    from app import app as flask_app
+    from db import init_db
+
+    test_db = str(tmp_path / "gorevli_akis.db")
+    flask_app.config["TESTING"] = True
+    flask_app.config["DATABASE"] = test_db
+    init_db(test_db)
+
+    baglanti = sqlite3.connect(test_db)
+    baglanti.execute(
+        "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
+        ("101", "Standart Oda", 2, 2000.0, "Müsait"),
+    )
+    baglanti.execute(
+        "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
+        ("102", "Lüks Oda", 2, 3000.0, "Dolu"),
+    )
+    baglanti.commit()
+    baglanti.close()
+
+    istemci = flask_app.test_client()
+    istemci.post("/giris", data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"})
+
+    odalar_html = istemci.get("/odalar").get_data(as_text=True)
+    assert "+ Yeni Oda Ekle" not in odalar_html
+    assert "Dolu Yap" not in odalar_html
+    assert "Düzenle" not in odalar_html
+
+    bakima_al = istemci.post(
+        "/oda-durum/1",
+        data={"durum": "Bakımda", "hedef": "/kat-gorevlisi"},
+        follow_redirects=True,
+    )
+    assert bakima_al.status_code == 200
+    assert "Bakımda (Temizlik Gerekli)" in bakima_al.get_data(as_text=True)
+
+    dolu_yap_engeli = istemci.post("/oda-durum/1", data={"durum": "Dolu"})
+    assert dolu_yap_engeli.status_code == 403
+
+    dolu_oda_mudahale_engeli = istemci.post("/oda-durum/2", data={"durum": "Müsait"})
+    assert dolu_oda_mudahale_engeli.status_code == 403
+
+    musait_yap = istemci.post(
+        "/oda-durum/1",
+        data={"durum": "Müsait", "hedef": "/kat-gorevlisi"},
+        follow_redirects=True,
+    )
+    assert musait_yap.status_code == 200
+    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in musait_yap.get_data(as_text=True)
