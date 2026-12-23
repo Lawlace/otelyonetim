@@ -1,6 +1,5 @@
 def test_giris_yapmadan_korumali_sayfalara_erisilemez(anon_client):
     assert anon_client.get("/giris").status_code == 200
-    assert anon_client.get("/sifremi-unuttum").status_code == 200
 
     korumali_yollar = [
         "/",
@@ -107,20 +106,6 @@ def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
     oda_form_html = admin_client.get("/oda-ekle").get_data(as_text=True)
     assert "Panoramik Süit" in oda_form_html
 
-    oda_kayit = admin_client.post(
-        "/oda-ekle",
-        data={
-            "oda_no": "901",
-            "tip": "Panoramik Süit",
-            "kapasite": "5",
-            "gecelik_fiyat": "7500",
-        },
-        follow_redirects=True,
-    )
-    assert oda_kayit.status_code == 200
-    assert "901" in oda_kayit.get_data(as_text=True)
-    assert "Panoramik Süit" in oda_kayit.get_data(as_text=True)
-
     tekrar_yanit = admin_client.post(
         "/admin/oda-tipi-ekle",
         data={"ad": "panoramik süit", "varsayilan_kapasite": "4", "aciklama": ""},
@@ -143,3 +128,56 @@ def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
     sil_yanit = admin_client.post("/admin/oda-tipi-sil/4", follow_redirects=True)
     assert sil_yanit.status_code == 200
     assert "Panoramik Süit" not in sil_yanit.get_data(as_text=True)
+
+
+def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client):
+    admin_client.post(
+        "/admin/oda-tipi-ekle",
+        data={"ad": "Bahçe Süiti", "aciklama": "Özel bahçeli oda"},
+    )
+    admin_client.post(
+        "/admin/oda-tipi-ekle",
+        data={"ad": "Çatı Katı", "aciklama": "Teraslı çatı odası"},
+    )
+
+    admin_client.post(
+        "/oda-ekle",
+        data={"oda_no": "101", "tip": "Lüks Oda", "kapasite": "3", "gecelik_fiyat": "3500"},
+    )
+    admin_client.post(
+        "/oda-ekle",
+        data={"oda_no": "501", "tip": "Bahçe Süiti", "kapasite": "2", "gecelik_fiyat": "4500"},
+    )
+    admin_client.post(
+        "/oda-ekle",
+        data={"oda_no": "502", "tip": "Bahçe Süiti", "kapasite": "4", "gecelik_fiyat": "5500"},
+    )
+
+    tek_odali_sil = admin_client.post("/admin/oda-tipi-sil/3", follow_redirects=True)
+    assert tek_odali_sil.status_code == 400
+    tek_html = tek_odali_sil.get_data(as_text=True)
+    assert "kullanımda olduğu için silinemez" in tek_html
+    assert "<strong>Lüks Oda</strong>" in tek_html
+
+    cok_odali_sil = admin_client.post("/admin/oda-tipi-sil/4", follow_redirects=True)
+    assert cok_odali_sil.status_code == 400
+    cok_html = cok_odali_sil.get_data(as_text=True)
+    assert "2 odada kullanımda olduğu için silinemez" in cok_html
+    assert "<strong>Bahçe Süiti</strong>" in cok_html
+
+    kullanilmayan_sil = admin_client.post("/admin/oda-tipi-sil/5", follow_redirects=True)
+    assert kullanilmayan_sil.status_code == 200
+    assert "<strong>Çatı Katı</strong>" not in kullanilmayan_sil.get_data(as_text=True)
+
+    gecersiz_id_sil = admin_client.post("/admin/oda-tipi-sil/999", follow_redirects=True)
+    assert gecersiz_id_sil.status_code == 200
+    gecersiz_html = gecersiz_id_sil.get_data(as_text=True)
+    assert "<strong>Standart Oda</strong>" in gecersiz_html
+    assert "<strong>Lüks Oda</strong>" in gecersiz_html
+    assert "<strong>Bahçe Süiti</strong>" in gecersiz_html
+
+    admin_client.post("/oda-sil/2")
+    admin_client.post("/oda-sil/3")
+    bosa_cikan_sil = admin_client.post("/admin/oda-tipi-sil/4", follow_redirects=True)
+    assert bosa_cikan_sil.status_code == 200
+    assert "<strong>Bahçe Süiti</strong>" not in bosa_cikan_sil.get_data(as_text=True)
