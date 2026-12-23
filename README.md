@@ -1,6 +1,6 @@
 # Otel Rezervasyon Yönetim Sistemi
 
-Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + CSS3 tabanlı 14 sayfalık Otel Rezervasyon Yönetim Sistemi.
+Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + CSS3 tabanlı 13 sayfalık Otel Rezervasyon Yönetim Sistemi.
 
 ## Kurulum ve Çalıştırma
 
@@ -44,7 +44,7 @@ Kod kapsama raporu ile çalıştırmak için:
 pytest --cov=.
 ```
 
-## Sayfa Listesi (14 Sayfa)
+## Sayfa Listesi (13 Sayfa)
 
 | # | Şablon | URL Adresi | Açıklama |
 | :--- | :--- | :--- | :--- |
@@ -53,15 +53,14 @@ pytest --cov=.
 | 3 | `kullanicilar.html` | `GET /kullanicilar` | Kayıtlı misafir listesi |
 | 4 | `kullanici_ekle.html` | `GET, POST /kullanici-ekle` | Yeni misafir kayıt formu |
 | 5 | `giris.html` | `GET, POST /giris` | Kullanıcı giriş sayfası |
-| 6 | `sifremi_unuttum.html` | `GET, POST /sifremi-unuttum` | Şifre yenileme sayfası |
-| 7 | `musait_odalar.html` | `GET /musait-odalar` | Tarih ve kişi sayısına göre müsait oda arama ve fiyat görme |
-| 8 | `rapor.html` | `GET /rapor` | Otel doluluk durumu ve beklenen gelir raporu |
-| 9 | `odalar.html` | `GET /odalar` | Oda listesi, durum değiştirme (`Müsait` / `Dolu` / `Bakımda`) ve silme |
-| 10 | `oda_ekle.html` | `GET, POST /oda-ekle` | Yeni oda ekleme formu |
-| 11 | `oda_guncelle.html` | `GET, POST /oda-guncelle/<id>` | Oda bilgisi ve durum düzenleme formu |
-| 12 | `rezervasyonlar.html` | `GET /rezervasyonlar` | Tüm rezervasyonların listesi |
-| 13 | `rezervasyon_ekle.html` | `GET, POST /rezervasyon-ekle` | Yeni rezervasyon oluşturma (kapasite, bakım ve çakışma kontrolü) |
-| 14 | `rezervasyon_detay.html` | `GET /rezervasyon/<id>` | Tekil rezervasyon detayı, Check-in ve İptal ekranı |
+| 6 | `musait_odalar.html` | `GET /musait-odalar` | Tarih ve kişi sayısına göre müsait oda arama ve fiyat görme |
+| 7 | `rapor.html` | `GET /rapor` | Otel doluluk durumu ve beklenen gelir raporu |
+| 8 | `odalar.html` | `GET /odalar` | Oda listesi, durum değiştirme (`Müsait` / `Dolu` / `Bakımda`) ve silme |
+| 9 | `oda_ekle.html` | `GET, POST /oda-ekle` | Yeni oda ekleme formu |
+| 10 | `oda_guncelle.html` | `GET, POST /oda-guncelle/<id>` | Oda bilgisi ve durum düzenleme formu |
+| 11 | `rezervasyonlar.html` | `GET /rezervasyonlar` | Tüm rezervasyonların listesi |
+| 12 | `rezervasyon_ekle.html` | `GET, POST /rezervasyon-ekle` | Yeni rezervasyon oluşturma (kapasite, bakım ve çakışma kontrolü) |
+| 13 | `rezervasyon_detay.html` | `GET /rezervasyon/<id>` | Tekil rezervasyon detayı, Check-in ve İptal ekranı |
 
 ## Ekip Görev Dağılımı
 

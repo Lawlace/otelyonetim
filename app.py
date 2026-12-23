@@ -20,7 +20,7 @@ app.register_blueprint(bp_arama_fiyat)
 app.register_blueprint(bp_rezervasyon)
 app.register_blueprint(bp_admin)
 
-ACIK_YOLLAR = ("/giris", "/cikis", "/sifremi-unuttum")
+ACIK_YOLLAR = ("/giris", "/cikis")
 ADMIN_TAM_YOLLAR = ("/admin", "/kullanicilar", "/kullanici-ekle", "/oda-ekle", "/rapor")
 ADMIN_ONEK_YOLLAR = (
     "/admin/",

@@ -214,13 +214,6 @@ def rezervasyon_ekle():
                 "Bakımda olan odaya rezervasyon oluşturulamaz.",
             )
 
-        if oda["durum"] == "Dolu":
-            return _hata_yaniti(
-                baglanti,
-                odalar,
-                "Dolu durumda olan odaya rezervasyon oluşturulamaz.",
-            )
-
         if kisi_sayisi > oda["kapasite"]:
             return _hata_yaniti(
                 baglanti,
