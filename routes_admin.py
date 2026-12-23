@@ -127,6 +127,38 @@ def oda_tipi_ekle():
 @bp_admin.post("/admin/oda-tipi-sil/<int:tip_id>")
 def oda_tipi_sil(tip_id):
     baglanti = baglan()
+    tip_kaydi = baglanti.execute(
+        "SELECT id, ad FROM oda_tipleri WHERE id = ?",
+        (tip_id,),
+    ).fetchone()
+
+    if tip_kaydi is None:
+        baglanti.close()
+        return redirect("/admin")
+
+    kullanan_oda_sayisi = baglanti.execute(
+        """
+        SELECT COUNT(*)
+        FROM odalar o
+        JOIN oda_tipleri ot ON o.tip = ot.ad
+        WHERE ot.id = ?
+        """,
+        (tip_id,),
+    ).fetchone()[0]
+
+    if kullanan_oda_sayisi > 0:
+        ozet, oda_tipleri = _admin_verileri_getir(baglanti)
+        baglanti.close()
+        return (
+            render_template(
+                "admin.html",
+                ozet=ozet,
+                oda_tipleri=oda_tipleri,
+                hata=f'"{tip_kaydi["ad"]}" oda tipi {kullanan_oda_sayisi} odada kullanımda olduğu için silinemez.',
+            ),
+            400,
+        )
+
     baglanti.execute("DELETE FROM oda_tipleri WHERE id = ?", (tip_id,))
     baglanti.commit()
     baglanti.close()
