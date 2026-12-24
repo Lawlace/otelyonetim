@@ -10,7 +10,11 @@ from routes_admin import bp_admin
 app = Flask(__name__)
 app.secret_key = "otel-anahtar"
 app.json.ensure_ascii = False
-app.config["DATABASE"] = "otel.db"
+app.config["DATABASE"] = (
+    "/home/otel.db"
+    if os.environ.get("WEBSITE_SITE_NAME") and os.path.isdir("/home")
+    else "otel.db"
+)
 
 init_db(app.config["DATABASE"])
 

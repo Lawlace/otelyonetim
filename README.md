@@ -1,5 +1,7 @@
 # Otel Rezervasyon Yönetim Sistemi
 
+**Canlı Yayın (Demo) Adresi:** https://otelyonetimaku-h8gzhqh0hqaza3cr.spaincentral-01.azurewebsites.net
+
 Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + CSS3 tabanlı, rol yetkili **15 sayfalık** Otel Rezervasyon Yönetim Sistemi.
 
 ## Kurulum ve Çalıştırma
