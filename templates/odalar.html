@@ -3,6 +3,7 @@
 {% block icerik %}
 {% set admin_mi = (not session.get("rol")) or (session.get("rol") == "admin") %}
 {% set gorevli_mi = session.get("rol") == "kat_gorevlisi" %}
+{% set resepsiyon_mi = session.get("rol") == "resepsiyon" %}
 <h1>Odalar</h1>
 
 {% if hata %}
@@ -24,7 +25,7 @@
             <th>Kapasite</th>
             <th>Gecelik Fiyat</th>
             <th>Durum</th>
-            {% if admin_mi or gorevli_mi %}
+            {% if admin_mi or gorevli_mi or resepsiyon_mi %}
             <th>İşlemler</th>
             {% endif %}
         </tr>
@@ -41,6 +42,9 @@
                 <span class="rozet">{{ oda["durum"] }}</span>
                 {% elif oda["durum"] == "Dolu" %}
                 <span class="rozet rozet-altin">{{ oda["durum"] }}</span>
+                {% if oda["bakim_talebi"] %}
+                <span class="rozet rozet-hata">Bakım Talebi Var</span>
+                {% endif %}
                 {% else %}
                 <span class="rozet rozet-hata">{{ oda["durum"] }}</span>
                 {% endif %}
@@ -48,16 +52,26 @@
             {% if admin_mi %}
             <td>
                 <a href="/oda-guncelle/{{ oda['id'] }}">Düzenle</a>
-                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
-                    <button type="submit">
-                        {% if oda["durum"] == "Müsait" %}Bakıma Al{% else %}Müsait Yap{% endif %}
-                    </button>
-                </form>
-                {% if oda["durum"] != "Dolu" %}
-                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
-                    <input type="hidden" name="durum" value="Dolu">
-                    <button type="submit">Dolu Yap</button>
-                </form>
+                {% if oda["durum"] == "Dolu" %}
+                    {% if not oda["bakim_talebi"] %}
+                    <form method="POST" action="/oda-bakim-talebi/{{ oda['id'] }}" style="display:inline;">
+                        <button type="submit">Bakım Talebi</button>
+                    </form>
+                    {% endif %}
+                    <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
+                        <input type="hidden" name="durum" value="Müsait">
+                        <button type="submit">Çıkış Yap (Müsait Yap)</button>
+                    </form>
+                {% else %}
+                    <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
+                        <button type="submit">
+                            {% if oda["durum"] == "Müsait" %}Bakıma Al{% else %}Müsait Yap{% endif %}
+                        </button>
+                    </form>
+                    <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
+                        <input type="hidden" name="durum" value="Dolu">
+                        <button type="submit">Dolu Yap</button>
+                    </form>
                 {% endif %}
                 <form method="POST" action="/oda-sil/{{ oda['id'] }}" style="display:inline;">
                     <button type="submit">Sil</button>
@@ -75,8 +89,33 @@
                     <input type="hidden" name="durum" value="Müsait">
                     <button type="submit" class="buton-altin">Temizlik Bitti (Müsait Yap)</button>
                 </form>
+                {% elif oda["bakim_talebi"] %}
+                <form method="POST" action="/oda-bakim-tamamla/{{ oda['id'] }}" style="display:inline;">
+                    <input type="hidden" name="hedef" value="/odalar">
+                    <button type="submit" class="buton-altin">Bakım Tamamlandı</button>
+                </form>
                 {% else %}
                 <span>Konaklama Devam Ediyor</span>
+                {% endif %}
+            </td>
+            {% elif resepsiyon_mi %}
+            <td>
+                {% if oda["durum"] == "Dolu" %}
+                    {% if not oda["bakim_talebi"] %}
+                    <form method="POST" action="/oda-bakim-talebi/{{ oda['id'] }}" style="display:inline;">
+                        <button type="submit">Bakım Talebi Oluştur</button>
+                    </form>
+                    {% else %}
+                    <span>Bakım Talebi İletildi</span>
+                    {% endif %}
+                    <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
+                        <input type="hidden" name="durum" value="Müsait">
+                        <button type="submit" class="buton-altin">Çıkış Yap (Müsait Yap)</button>
+                    </form>
+                {% elif oda["durum"] == "Bakımda" %}
+                <span>Kat Görevlisi Bakımında</span>
+                {% else %}
+                <span>Müsait</span>
                 {% endif %}
             </td>
             {% endif %}

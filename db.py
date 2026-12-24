@@ -43,7 +43,8 @@ def init_db(db_yolu="otel.db"):
             tip TEXT NOT NULL,
             kapasite INTEGER NOT NULL,
             gecelik_fiyat REAL NOT NULL,
-            durum TEXT NOT NULL DEFAULT 'Müsait'
+            durum TEXT NOT NULL DEFAULT 'Müsait',
+            bakim_talebi INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS rezervasyonlar (
@@ -76,10 +77,15 @@ def init_db(db_yolu="otel.db"):
             "ALTER TABLE kullanicilar ADD COLUMN rol TEXT NOT NULL DEFAULT 'kullanici'"
         )
 
-    if not _sutun_var_mi(baglanti, "rezervasyonlar", "telefon"):
-        baglanti.execute(
-            "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
-        )
+        if not _sutun_var_mi(baglanti, "rezervasyonlar", "telefon"):
+            baglanti.execute(
+                "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
+            )
+
+        if not _sutun_var_mi(baglanti, "odalar", "bakim_talebi"):
+            baglanti.execute(
+                "ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0"
+            )
 
     varsayilan_adminler = [
         ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
@@ -107,6 +113,18 @@ def init_db(db_yolu="otel.db"):
     baglanti.execute(
         "UPDATE kullanicilar SET rol = 'kat_gorevlisi' WHERE eposta = ?",
         ("katgorevlisi@otel.com",),
+    )
+
+    baglanti.execute(
+        """
+        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        ("Resepsiyon Görevlisi", "resepsiyon@otel.com", "05002223344", "resepsiyon123", "resepsiyon"),
+    )
+    baglanti.execute(
+        "UPDATE kullanicilar SET rol = 'resepsiyon' WHERE eposta = ?",
+        ("resepsiyon@otel.com",),
     )
 
     oda_tipi_sayisi = baglanti.execute("SELECT COUNT(*) FROM oda_tipleri").fetchone()[0]

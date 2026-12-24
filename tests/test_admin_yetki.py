@@ -78,6 +78,8 @@ def test_normal_kullanici_genel_sayfalara_girer_admin_sayfalarindan_engellenir(u
         "/oda-ekle",
         "/oda-sil/1",
         "/oda-durum/1",
+        "/oda-bakim-talebi/1",
+        "/oda-bakim-tamamla/1",
     ]
     for yol in yasakli_post_yollari:
         assert user_client.post(yol).status_code == 403
@@ -268,3 +270,104 @@ def test_kat_gorevlisi_sadece_bakim_ve_musait_gecisi_yapabilir(tmp_path):
     )
     assert musait_yap.status_code == 200
     assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in musait_yap.get_data(as_text=True)
+
+
+def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_path):
+    import sqlite3
+    from app import app as flask_app
+    from db import init_db
+
+    test_db = str(tmp_path / "resepsiyon_akis.db")
+    flask_app.config["TESTING"] = True
+    flask_app.config["DATABASE"] = test_db
+    init_db(test_db)
+
+    baglanti = sqlite3.connect(test_db)
+    baglanti.execute(
+        "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
+        ("101", "Standart Oda", 2, 2000.0, "Müsait"),
+    )
+    baglanti.execute(
+        "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
+        ("102", "Lüks Oda", 2, 3000.0, "Dolu"),
+    )
+    baglanti.commit()
+    baglanti.close()
+
+    resepsiyon = flask_app.test_client()
+    giris = resepsiyon.post(
+        "/giris",
+        data={"eposta": "resepsiyon@otel.com", "sifre": "resepsiyon123"},
+    )
+    assert giris.status_code == 302
+    assert giris.headers["Location"].endswith("/")
+
+    # Resepsiyon admin ve kat görevlisi paneline giremez
+    assert resepsiyon.get("/admin").status_code == 403
+    assert resepsiyon.get("/kat-gorevlisi").status_code == 403
+    assert resepsiyon.post("/oda-bakim-tamamla/2").status_code == 403
+    assert resepsiyon.post("/oda-sil/1").status_code == 403
+
+    # Müsait odaya bakım talebi açılamaz
+    assert resepsiyon.post("/oda-bakim-talebi/1").status_code == 400
+
+    # 1) Resepsiyon dolu oda (102) için Bakım Talebi oluşturur
+    odalar_ilk_html = resepsiyon.get("/odalar").get_data(as_text=True)
+    assert "Bakım Talebi Oluştur" in odalar_ilk_html
+    assert "Çıkış Yap (Müsait Yap)" in odalar_ilk_html
+
+    talep_yanit = resepsiyon.post("/oda-bakim-talebi/2", follow_redirects=True)
+    assert talep_yanit.status_code == 200
+    assert "Bakım Talebi Var" in talep_yanit.get_data(as_text=True)
+
+    # Kat görevlisi bu dolu oda için bakım talebini kendi panelinde görür ve tamamlar
+    gorevli = flask_app.test_client()
+    gorevli.post("/giris", data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"})
+
+    assert gorevli.post("/oda-bakim-talebi/2").status_code == 403
+
+    panel_talep_html = gorevli.get("/kat-gorevlisi").get_data(as_text=True)
+    assert "<strong>102</strong>" in panel_talep_html
+    assert "Dolu — Resepsiyon Bakım Talebi" in panel_talep_html
+
+    talep_tamamla = gorevli.post(
+        "/oda-bakim-tamamla/2",
+        data={"hedef": "/kat-gorevlisi"},
+        follow_redirects=True,
+    )
+    assert talep_tamamla.status_code == 200
+    assert "Dolu — Resepsiyon Bakım Talebi" not in talep_tamamla.get_data(as_text=True)
+
+    # 2) Resepsiyon dolu odayı (102) Müsait yaptığında (çıkış yaptığında) otomatik bakım talebi oluşur ve oda Bakımda olur
+    cikis_yanit = resepsiyon.post(
+        "/oda-durum/2",
+        data={"durum": "Müsait"},
+        follow_redirects=True,
+    )
+    assert cikis_yanit.status_code == 200
+    cikis_html = cikis_yanit.get_data(as_text=True)
+    assert "Kat Görevlisi Bakımında" in cikis_html
+
+    # Resepsiyon bakımdaki odayı kendisi doğrudan Müsait yapamaz
+    assert resepsiyon.post("/oda-durum/2", data={"durum": "Müsait"}).status_code == 403
+
+    # Kat görevlisi bakımı görür, tamamlar ve oda Müsait olur
+    panel_cikis_html = gorevli.get("/kat-gorevlisi").get_data(as_text=True)
+    assert "<strong>102</strong>" in panel_cikis_html
+    assert "Bakımda (Temizlik Gerekli)" in panel_cikis_html
+
+    bakim_bitti = gorevli.post(
+        "/oda-durum/2",
+        data={"durum": "Müsait", "hedef": "/kat-gorevlisi"},
+        follow_redirects=True,
+    )
+    assert bakim_bitti.status_code == 200
+    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in bakim_bitti.get_data(as_text=True)
+
+    baglanti = sqlite3.connect(test_db)
+    durum, bakim_talebi = baglanti.execute(
+        "SELECT durum, bakim_talebi FROM odalar WHERE id = 2"
+    ).fetchone()
+    baglanti.close()
+    assert durum == "Müsait"
+    assert bakim_talebi == 0
