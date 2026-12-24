@@ -1,4 +1,3 @@
-import os
 import sqlite3
 from flask import current_app
 
@@ -8,6 +7,14 @@ def baglan():
     baglanti = sqlite3.connect(db_yolu)
     baglanti.row_factory = sqlite3.Row
     baglanti.execute("PRAGMA foreign_keys = ON")
+    odalar_tablosu = baglanti.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='odalar'"
+    ).fetchone()
+    if odalar_tablosu and not _sutun_var_mi(baglanti, "odalar", "bakim_talebi"):
+        baglanti.execute(
+            "ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0"
+        )
+        baglanti.commit()
     return baglanti
 
 
@@ -77,55 +84,15 @@ def init_db(db_yolu="otel.db"):
             "ALTER TABLE kullanicilar ADD COLUMN rol TEXT NOT NULL DEFAULT 'kullanici'"
         )
 
-        if not _sutun_var_mi(baglanti, "rezervasyonlar", "telefon"):
-            baglanti.execute(
-                "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
-            )
+    if not _sutun_var_mi(baglanti, "rezervasyonlar", "telefon"):
+        baglanti.execute(
+            "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
+        )
 
-        if not _sutun_var_mi(baglanti, "odalar", "bakim_talebi"):
-            baglanti.execute(
-                "ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0"
-            )
-
-    varsayilan_adminler = [
-        ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
-        ("Caner Balım", "cnrblm@usr.aku.edu.tr", "+90 506 903 07 28", "caner123", "admin"),
-    ]
-    baglanti.executemany(
-        """
-        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        varsayilan_adminler,
-    )
-    baglanti.executemany(
-        "UPDATE kullanicilar SET rol = 'admin' WHERE eposta = ?",
-        [(a[1],) for a in varsayilan_adminler],
-    )
-
-    baglanti.execute(
-        """
-        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        ("Kat Görevlisi", "katgorevlisi@otel.com", "05001112233", "gorevli123", "kat_gorevlisi"),
-    )
-    baglanti.execute(
-        "UPDATE kullanicilar SET rol = 'kat_gorevlisi' WHERE eposta = ?",
-        ("katgorevlisi@otel.com",),
-    )
-
-    baglanti.execute(
-        """
-        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        ("Resepsiyon Görevlisi", "resepsiyon@otel.com", "05002223344", "resepsiyon123", "resepsiyon"),
-    )
-    baglanti.execute(
-        "UPDATE kullanicilar SET rol = 'resepsiyon' WHERE eposta = ?",
-        ("resepsiyon@otel.com",),
-    )
+    if not _sutun_var_mi(baglanti, "odalar", "bakim_talebi"):
+        baglanti.execute(
+            "ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0"
+        )
 
     oda_tipi_sayisi = baglanti.execute("SELECT COUNT(*) FROM oda_tipleri").fetchone()[0]
     if oda_tipi_sayisi == 0:
@@ -147,30 +114,6 @@ def init_db(db_yolu="otel.db"):
                 "UPDATE oda_tipleri SET ad = 'Lüks Oda' WHERE ad = 'Suit Oda'"
             )
     baglanti.execute("UPDATE odalar SET tip = 'Lüks Oda' WHERE tip = 'Suit Oda'")
-
-    if os.path.basename(str(db_yolu)) == "otel.db":
-        oda_sayisi = baglanti.execute("SELECT COUNT(*) FROM odalar").fetchone()[0]
-        if oda_sayisi == 0:
-            baslangic_odalar = [
-                ("101", "Standart Oda", 2, 2000.0, "Müsait"),
-                ("102", "Standart Oda", 2, 2000.0, "Müsait"),
-                ("103", "Standart Oda", 2, 2000.0, "Müsait"),
-                ("104", "Standart Oda", 2, 2000.0, "Müsait"),
-                ("105", "Standart Oda", 2, 2000.0, "Müsait"),
-                ("106", "Lüks Oda", 2, 2750.0, "Müsait"),
-                ("107", "Lüks Oda", 2, 2750.0, "Müsait"),
-                ("108", "Lüks Oda", 2, 2750.0, "Müsait"),
-                ("201", "Aile Odası", 3, 3000.0, "Müsait"),
-                ("202", "Aile Odası", 3, 3000.0, "Müsait"),
-                ("203", "Aile Odası", 3, 3000.0, "Müsait"),
-                ("204", "Aile Odası", 3, 3000.0, "Müsait"),
-                ("205", "Aile Odası", 4, 4000.0, "Müsait"),
-                ("206", "Aile Odası", 4, 4000.0, "Müsait"),
-            ]
-            baglanti.executemany(
-                "INSERT OR IGNORE INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
-                baslangic_odalar,
-            )
 
     baglanti.execute(
         """

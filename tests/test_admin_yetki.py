@@ -246,12 +246,9 @@ def test_kat_gorevlisi_girisi_sadece_kendi_menusune_erisebilir(anon_client):
 def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler_ve_tamamlar(tmp_path):
     import sqlite3
     from app import app as flask_app
-    from db import init_db
+    from conftest import _test_uygulamasi_hazirla
 
-    test_db = str(tmp_path / "gorevli_akis.db")
-    flask_app.config["TESTING"] = True
-    flask_app.config["DATABASE"] = test_db
-    init_db(test_db)
+    test_db = _test_uygulamasi_hazirla(tmp_path, "gorevli_akis.db")
 
     baglanti = sqlite3.connect(test_db)
     baglanti.execute(
@@ -299,12 +296,9 @@ def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler_ve_tamamlar(tmp_
 def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_path):
     import sqlite3
     from app import app as flask_app
-    from db import init_db
+    from conftest import _test_uygulamasi_hazirla
 
-    test_db = str(tmp_path / "resepsiyon_akis.db")
-    flask_app.config["TESTING"] = True
-    flask_app.config["DATABASE"] = test_db
-    init_db(test_db)
+    test_db = _test_uygulamasi_hazirla(tmp_path, "resepsiyon_akis.db")
 
     baglanti = sqlite3.connect(test_db)
     baglanti.execute(

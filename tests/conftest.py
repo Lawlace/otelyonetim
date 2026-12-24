@@ -14,6 +14,20 @@ def _test_uygulamasi_hazirla(tmp_path, db_adi="test_otel.db"):
     flask_app.config["TESTING"] = True
     flask_app.config["DATABASE"] = test_db
     init_db(test_db)
+    baglanti = sqlite3.connect(test_db)
+    baglanti.executemany(
+        """
+        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        [
+            ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
+            ("Kat Görevlisi", "katgorevlisi@otel.com", "05001112233", "gorevli123", "kat_gorevlisi"),
+            ("Resepsiyon Görevlisi", "resepsiyon@otel.com", "05002223344", "resepsiyon123", "resepsiyon"),
+        ],
+    )
+    baglanti.commit()
+    baglanti.close()
     return test_db
 
 
