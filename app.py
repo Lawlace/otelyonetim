@@ -60,10 +60,28 @@ def oturum_ve_yetki_kontrolu():
                 "Bu sayfaya erişim yetkiniz yok. Yalnızca yöneticiler erişebilir."
             )
 
-    if yol == "/kat-gorevlisi" or yol.startswith("/oda-durum/"):
+    if yol == "/kat-gorevlisi":
         if rol not in ("admin", "kat_gorevlisi"):
             return _yetkisiz_yaniti(
                 "Bu sayfaya erişim yetkiniz yok. Yalnızca yönetici ve kat görevlisi erişebilir."
+            )
+
+    if yol.startswith("/oda-durum/"):
+        if rol not in ("admin", "kat_gorevlisi", "resepsiyon"):
+            return _yetkisiz_yaniti(
+                "Bu sayfaya erişim yetkiniz yok. Yalnızca yetkili personel erişebilir."
+            )
+
+    if yol.startswith("/oda-bakim-talebi/"):
+        if rol not in ("admin", "resepsiyon"):
+            return _yetkisiz_yaniti(
+                "Bu işlem için yetkiniz yok. Bakım talebi yalnızca resepsiyon veya yönetici tarafından oluşturulabilir."
+            )
+
+    if yol.startswith("/oda-bakim-tamamla/"):
+        if rol not in ("admin", "kat_gorevlisi"):
+            return _yetkisiz_yaniti(
+                "Bu işlem için yetkiniz yok. Bakım tamamlama işlemi yalnızca kat görevlisi veya yönetici tarafından yapılabilir."
             )
 
     return None

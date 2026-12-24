@@ -79,3 +79,14 @@ def gorevli_client(tmp_path):
         data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"},
     )
     return istemci
+
+
+@pytest.fixture
+def resepsiyon_client(tmp_path):
+    _test_uygulamasi_hazirla(tmp_path, "resepsiyon_otel.db")
+    istemci = flask_app.test_client()
+    istemci.post(
+        "/giris",
+        data={"eposta": "resepsiyon@otel.com", "sifre": "resepsiyon123"},
+    )
+    return istemci

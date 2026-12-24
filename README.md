@@ -35,11 +35,13 @@ Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + C
 Uygulamada tüm iç sayfalar oturum kontrolü (`@app.before_request`) ile korunur; giriş yapmamış ziyaretçiler otomatik olarak `/giris` sayfasına yönlendirilir. Veritabanı ilk oluşturulduğunda varsayılan hesaplar otomatik tanımlanır:
 
 - **Yönetici (Admin):** `admin@otel.com` / `admin123`
+- **Resepsiyon Görevlisi:** `resepsiyon@otel.com` / `resepsiyon123`
 - **Kat Görevlisi (Temizlik / Bakım):** `katgorevlisi@otel.com` / `gorevli123`
 - **Rol Ayrımı:**
   - `admin`: Admin paneli (`/admin`), kat görevlisi paneli (`/kat-gorevlisi`), dinamik oda tipi ekleme/silme, kullanıcı yönetimi (`/kullanicilar`, `/kullanici-ekle`), oda ekleme/güncelleme/silme/durum değiştirme ve gelir raporu (`/rapor`) dahil tüm sayfalara erişebilir.
-  - `kat_gorevlisi`: Kat görevlisi temizlik/bakım paneline (`/kat-gorevlisi`) ve genel sayfalara erişebilir; yalnızca boşalan veya müsait odaları **Bakıma / Temizliğe Al** ve temizlik sonrasında **Müsait Yap** yetkisine sahiptir. Dolu odalara müdahale edemez, oda ekleyip silemez ve admin yönetim sayfalarına erişemez (`403`).
-  - `kullanici`: Ana sayfa, oda listesi görüntüleme, müsait oda arama, rezervasyon oluşturma/listeleme/detay ve hakkında sayfalarına erişebilir; yönetim ve kat görevlisi rotalarına erişimi `403` ile engellenir.
+  - `kat_gorevlisi`: Kat görevlisi temizlik/bakım paneline (`/kat-gorevlisi`) ve genel sayfalara erişebilir; resepsiyondan gelen dolu oda bakım taleplerini görür ve tamamlar, çıkış yapılan (`Bakımda`) odaları temizlik sonrasında **Müsait Yap** yetkisiyle tekrar konaklamaya açar. Oda ekleyip silemez ve admin yönetim sayfalarına erişemez (`403`).
+  - `resepsiyon`: Ana sayfa, oda listesi, müsait oda arama, rezervasyon oluşturma/listeleme/detay ve hakkında sayfalarına erişebilir; dolu odalar için **Bakım Talebi Oluştur** butonuyla kat görevlilerine bildirim gönderebilir ve dolu odadan çıkış yaptığında (**Çıkış Yap / Müsait Yap**) otomatik bakım talebi oluşturarak odayı kat görevlisi bakımına (`Bakımda`) aktarır. Kat görevlisi bakımı tamamladıktan sonra oda tekrar `Müsait` olur.
+  - `kullanici`: Ana sayfa, oda listesi görüntüleme, müsait oda arama, rezervasyon oluşturma/listeleme/detay ve hakkında sayfalarına erişebilir; yönetim, resepsiyon oda durumu ve kat görevlisi rotalarına erişimi `403` ile engellenir.
 
 ## Testleri Çalıştırma
 

@@ -347,7 +347,7 @@ def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
         ).fetchone()[0]
         if aktif_konaklama == 0:
             baglanti.execute(
-                "UPDATE odalar SET durum = 'Bakımda' WHERE id = ? AND durum = 'Dolu'",
+                "UPDATE odalar SET durum = 'Bakımda', bakim_talebi = 1 WHERE id = ? AND durum = 'Dolu'",
                 (oda_id,),
             )
     elif yeni_durum == "İptal Edildi":

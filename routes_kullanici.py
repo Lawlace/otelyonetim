@@ -24,7 +24,7 @@ def kullanici_ekle():
         sifre = request.form.get("sifre", "").strip()
         rol = request.form.get("rol", "kullanici").strip() or "kullanici"
 
-        if rol not in ("kullanici", "kat_gorevlisi", "admin"):
+        if rol not in ("kullanici", "resepsiyon", "kat_gorevlisi", "admin"):
             rol = "kullanici"
 
         if not ad_soyad or not eposta or not telefon or not sifre:

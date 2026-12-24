@@ -36,13 +36,26 @@
             <td><strong>{{ oda["oda_no"] }}</strong></td>
             <td>{{ oda["tip"] }}</td>
             <td>{{ oda["kapasite"] }} Kişi</td>
-            <td><span class="rozet rozet-hata">Bakımda (Temizlik Gerekli)</span></td>
             <td>
+                {% if oda["durum"] == "Dolu" %}
+                <span class="rozet rozet-altin">Dolu — Resepsiyon Bakım Talebi</span>
+                {% else %}
+                <span class="rozet rozet-hata">Bakımda (Temizlik Gerekli)</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if oda["durum"] == "Dolu" %}
+                <form method="POST" action="/oda-bakim-tamamla/{{ oda['id'] }}" style="margin:0;">
+                    <input type="hidden" name="hedef" value="/kat-gorevlisi">
+                    <button type="submit" class="buton-altin">Bakım Yapıldı</button>
+                </form>
+                {% else %}
                 <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="margin:0;">
                     <input type="hidden" name="durum" value="Müsait">
                     <input type="hidden" name="hedef" value="/kat-gorevlisi">
                     <button type="submit" class="buton-altin">Temizlik Bitti — Müsait Yap</button>
                 </form>
+                {% endif %}
             </td>
         </tr>
         {% endfor %}
@@ -104,8 +117,19 @@
             <td>{{ oda["oda_no"] }}</td>
             <td>{{ oda["tip"] }}</td>
             <td>{{ oda["kapasite"] }} Kişi</td>
-            <td><span class="rozet rozet-altin">Dolu</span></td>
-            <td>Misafir çıkışı (Check-out) yapıldığında otomatik bakım listesine düşer</td>
+            <td>
+                <span class="rozet rozet-altin">Dolu</span>
+                {% if oda["bakim_talebi"] %}
+                <span class="rozet rozet-hata">Bakım Talebi Var</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if oda["bakim_talebi"] %}
+                Resepsiyon tarafından bakım talebi oluşturuldu (yukarıdaki listeden tamamlayabilirsiniz)
+                {% else %}
+                Misafir çıkışı (Check-out) yapıldığında otomatik bakım listesine düşer
+                {% endif %}
+            </td>
         </tr>
         {% endfor %}
     </tbody>
