@@ -31,12 +31,18 @@ ADMIN_ONEK_YOLLAR = (
 
 
 def _yetkisiz_yaniti(mesaj):
+    donus_adres = "/kat-gorevlisi" if session.get("rol") == "kat_gorevlisi" else "/"
+    donus_metin = (
+        "Kat Görevlisi Paneline Dön"
+        if session.get("rol") == "kat_gorevlisi"
+        else "Ana Sayfaya Dön"
+    )
     return (
         render_template_string(
             '{% extends "base.html" %}{% block icerik %}'
             "<h1>Erişim Engellendi</h1>"
             f'<div class="uyari uyari-hata"><strong>{mesaj}</strong></div>'
-            '<p><a class="buton" href="/">Ana Sayfaya Dön</a></p>'
+            f'<p><a class="buton" href="{donus_adres}">{donus_metin}</a></p>'
             "{% endblock %}"
         ),
         403,
@@ -54,6 +60,18 @@ def oturum_ve_yetki_kontrolu():
 
     rol = session.get("rol")
 
+    if rol == "kat_gorevlisi":
+        izinli_gorevli_yollari = (
+            yol == "/kat-gorevlisi"
+            or yol.startswith("/oda-bakim-tamamla/")
+            or yol.startswith("/oda-durum/")
+        )
+        if not izinli_gorevli_yollari:
+            return _yetkisiz_yaniti(
+                "Bu sayfaya erişim yetkiniz yok. Kat görevlisi yalnızca kendi bakım paneline erişebilir."
+            )
+        return None
+
     if yol in ADMIN_TAM_YOLLAR or yol.startswith(ADMIN_ONEK_YOLLAR):
         if rol != "admin":
             return _yetkisiz_yaniti(
@@ -61,13 +79,13 @@ def oturum_ve_yetki_kontrolu():
             )
 
     if yol == "/kat-gorevlisi":
-        if rol not in ("admin", "kat_gorevlisi"):
+        if rol != "admin":
             return _yetkisiz_yaniti(
                 "Bu sayfaya erişim yetkiniz yok. Yalnızca yönetici ve kat görevlisi erişebilir."
             )
 
     if yol.startswith("/oda-durum/"):
-        if rol not in ("admin", "kat_gorevlisi", "resepsiyon"):
+        if rol not in ("admin", "resepsiyon"):
             return _yetkisiz_yaniti(
                 "Bu sayfaya erişim yetkiniz yok. Yalnızca yetkili personel erişebilir."
             )
@@ -79,7 +97,7 @@ def oturum_ve_yetki_kontrolu():
             )
 
     if yol.startswith("/oda-bakim-tamamla/"):
-        if rol not in ("admin", "kat_gorevlisi"):
+        if rol != "admin":
             return _yetkisiz_yaniti(
                 "Bu işlem için yetkiniz yok. Bakım tamamlama işlemi yalnızca kat görevlisi veya yönetici tarafından yapılabilir."
             )

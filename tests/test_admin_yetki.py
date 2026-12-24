@@ -189,7 +189,7 @@ def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client)
     assert "<strong>Bahçe Süiti</strong>" not in bosa_cikan_sil.get_data(as_text=True)
 
 
-def test_kat_gorevlisi_girisi_yetki_sinirlari_ve_temizlik_akisi(anon_client):
+def test_kat_gorevlisi_girisi_sadece_kendi_menusune_erisebilir(anon_client):
     giris_yanit = anon_client.post(
         "/giris",
         data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"},
@@ -200,14 +200,38 @@ def test_kat_gorevlisi_girisi_yetki_sinirlari_ve_temizlik_akisi(anon_client):
     with anon_client.session_transaction() as oturum:
         assert oturum.get("rol") == "kat_gorevlisi"
 
-    assert anon_client.get("/kat-gorevlisi").status_code == 200
-    assert anon_client.get("/odalar").status_code == 200
+    panel_yanit = anon_client.get("/kat-gorevlisi")
+    assert panel_yanit.status_code == 200
+    panel_html = panel_yanit.get_data(as_text=True)
+    assert 'href="/kat-gorevlisi"' in panel_html
+    assert 'href="/odalar"' not in panel_html
+    assert 'href="/musait-odalar"' not in panel_html
+    assert 'href="/rezervasyonlar"' not in panel_html
+    assert 'href="/kullanicilar"' not in panel_html
+    assert 'href="/rapor"' not in panel_html
+    assert 'href="/hakkinda"' not in panel_html
+    assert 'href="/admin"' not in panel_html
 
-    yasakli_admin_get = ["/admin", "/kullanicilar", "/kullanici-ekle", "/oda-ekle", "/oda-guncelle/1", "/rapor"]
-    for yol in yasakli_admin_get:
+    yasakli_get_yollari = [
+        "/",
+        "/odalar",
+        "/musait-odalar",
+        "/rezervasyonlar",
+        "/rezervasyon-ekle",
+        "/hakkinda",
+        "/admin",
+        "/kullanicilar",
+        "/kullanici-ekle",
+        "/oda-ekle",
+        "/oda-guncelle/1",
+        "/rapor",
+    ]
+    for yol in yasakli_get_yollari:
         assert anon_client.get(yol).status_code == 403
 
-    yasakli_admin_post = [
+    yasakli_post_yollari = [
+        "/rezervasyon-ekle",
+        "/oda-bakim-talebi/1",
         "/admin/oda-tipi-ekle",
         "/admin/oda-tipi-sil/1",
         "/kullanici-ekle",
@@ -215,11 +239,11 @@ def test_kat_gorevlisi_girisi_yetki_sinirlari_ve_temizlik_akisi(anon_client):
         "/oda-ekle",
         "/oda-sil/1",
     ]
-    for yol in yasakli_admin_post:
+    for yol in yasakli_post_yollari:
         assert anon_client.post(yol).status_code == 403
 
 
-def test_kat_gorevlisi_sadece_bakim_ve_musait_gecisi_yapabilir(tmp_path):
+def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler_ve_tamamlar(tmp_path):
     import sqlite3
     from app import app as flask_app
     from db import init_db
@@ -238,38 +262,38 @@ def test_kat_gorevlisi_sadece_bakim_ve_musait_gecisi_yapabilir(tmp_path):
         "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
         ("102", "Lüks Oda", 2, 3000.0, "Dolu"),
     )
+    baglanti.execute(
+        "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",
+        ("103", "Aile Odası", 4, 3500.0, "Bakımda"),
+    )
     baglanti.commit()
     baglanti.close()
 
     istemci = flask_app.test_client()
     istemci.post("/giris", data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"})
 
-    odalar_html = istemci.get("/odalar").get_data(as_text=True)
-    assert "+ Yeni Oda Ekle" not in odalar_html
-    assert "Dolu Yap" not in odalar_html
-    assert "Düzenle" not in odalar_html
+    panel_html = istemci.get("/kat-gorevlisi").get_data(as_text=True)
+    assert "<strong>103</strong>" in panel_html
+    assert "<td>101</td>" not in panel_html
+    assert "<strong>101</strong>" not in panel_html
+    assert "<td>102</td>" not in panel_html
+    assert "<strong>102</strong>" not in panel_html
+    assert "Bakım Tamamlandı" in panel_html
+    assert "Bakıma / Temizliğe Al" not in panel_html
 
-    bakima_al = istemci.post(
-        "/oda-durum/1",
-        data={"durum": "Bakımda", "hedef": "/kat-gorevlisi"},
+    assert istemci.post("/oda-durum/1", data={"durum": "Bakımda"}).status_code == 403
+    assert istemci.post("/oda-durum/1", data={"durum": "Dolu"}).status_code == 403
+    assert istemci.post("/oda-durum/2", data={"durum": "Müsait"}).status_code == 403
+
+    tamamla = istemci.post(
+        "/oda-bakim-tamamla/3",
+        data={"hedef": "/kat-gorevlisi"},
         follow_redirects=True,
     )
-    assert bakima_al.status_code == 200
-    assert "Bakımda (Temizlik Gerekli)" in bakima_al.get_data(as_text=True)
-
-    dolu_yap_engeli = istemci.post("/oda-durum/1", data={"durum": "Dolu"})
-    assert dolu_yap_engeli.status_code == 403
-
-    dolu_oda_mudahale_engeli = istemci.post("/oda-durum/2", data={"durum": "Müsait"})
-    assert dolu_oda_mudahale_engeli.status_code == 403
-
-    musait_yap = istemci.post(
-        "/oda-durum/1",
-        data={"durum": "Müsait", "hedef": "/kat-gorevlisi"},
-        follow_redirects=True,
-    )
-    assert musait_yap.status_code == 200
-    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in musait_yap.get_data(as_text=True)
+    assert tamamla.status_code == 200
+    son_html = tamamla.get_data(as_text=True)
+    assert "<strong>103</strong>" not in son_html
+    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in son_html
 
 
 def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_path):
@@ -302,16 +326,13 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_pa
     assert giris.status_code == 302
     assert giris.headers["Location"].endswith("/")
 
-    # Resepsiyon admin ve kat görevlisi paneline giremez
     assert resepsiyon.get("/admin").status_code == 403
     assert resepsiyon.get("/kat-gorevlisi").status_code == 403
     assert resepsiyon.post("/oda-bakim-tamamla/2").status_code == 403
     assert resepsiyon.post("/oda-sil/1").status_code == 403
 
-    # Müsait odaya bakım talebi açılamaz
     assert resepsiyon.post("/oda-bakim-talebi/1").status_code == 400
 
-    # 1) Resepsiyon dolu oda (102) için Bakım Talebi oluşturur
     odalar_ilk_html = resepsiyon.get("/odalar").get_data(as_text=True)
     assert "Bakım Talebi Oluştur" in odalar_ilk_html
     assert "Çıkış Yap (Müsait Yap)" in odalar_ilk_html
@@ -320,7 +341,6 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_pa
     assert talep_yanit.status_code == 200
     assert "Bakım Talebi Var" in talep_yanit.get_data(as_text=True)
 
-    # Kat görevlisi bu dolu oda için bakım talebini kendi panelinde görür ve tamamlar
     gorevli = flask_app.test_client()
     gorevli.post("/giris", data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"})
 
@@ -338,7 +358,6 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_pa
     assert talep_tamamla.status_code == 200
     assert "Dolu — Resepsiyon Bakım Talebi" not in talep_tamamla.get_data(as_text=True)
 
-    # 2) Resepsiyon dolu odayı (102) Müsait yaptığında (çıkış yaptığında) otomatik bakım talebi oluşur ve oda Bakımda olur
     cikis_yanit = resepsiyon.post(
         "/oda-durum/2",
         data={"durum": "Müsait"},
@@ -348,10 +367,8 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_pa
     cikis_html = cikis_yanit.get_data(as_text=True)
     assert "Kat Görevlisi Bakımında" in cikis_html
 
-    # Resepsiyon bakımdaki odayı kendisi doğrudan Müsait yapamaz
     assert resepsiyon.post("/oda-durum/2", data={"durum": "Müsait"}).status_code == 403
 
-    # Kat görevlisi bakımı görür, tamamlar ve oda Müsait olur
     panel_cikis_html = gorevli.get("/kat-gorevlisi").get_data(as_text=True)
     assert "<strong>102</strong>" in panel_cikis_html
     assert "Bakımda (Temizlik Gerekli)" in panel_cikis_html

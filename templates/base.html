@@ -17,6 +17,22 @@
 </head>
 <body>
     <nav class="ust-menu">
+        {% if session.get("rol") == "kat_gorevlisi" %}
+        <div class="nav-grup">
+            <a href="/kat-gorevlisi" {% if request.path.startswith('/kat-gorevlisi') %}class="aktif"{% endif %}>Kat Görevlisi</a>
+        </div>
+
+        <a class="nav-marka" href="/kat-gorevlisi" aria-label="Kat Görevlisi Paneli">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="36" viewBox="0 0 31 48" fill="none" aria-hidden="true">
+                <path d="M20.2333 9.03951H16.1611L25.4584 44.5286H5.25067L17.0024 0H12.6672L0 48H3.57036H4.33521H26.3681H29.0578H29.4066H31L20.2333 9.03951Z" fill="currentColor"></path>
+            </svg>
+        </a>
+
+        <div class="nav-grup nav-sag-grup">
+            <span class="nav-kullanici">{{ session.get("kullanici_ad", "Kat Görevlisi") }}</span>
+            <a class="nav-giris" href="/cikis">Çıkış</a>
+        </div>
+        {% else %}
         <div class="nav-grup">
             <a href="/" {% if request.path == '/' %}class="aktif"{% endif %}>Ana Sayfa</a>
             <a href="/odalar" {% if request.path.startswith('/oda') %}class="aktif"{% endif %}>Odalar</a>
@@ -34,10 +50,8 @@
             <a href="/kullanicilar" {% if request.path.startswith('/kullanici') %}class="aktif"{% endif %}>Kullanıcılar</a>
             <a href="/rapor" {% if request.path == '/rapor' %}class="aktif"{% endif %}>Rapor</a>
             <a href="/hakkinda" {% if request.path == '/hakkinda' %}class="aktif"{% endif %}>Hakkında</a>
-            {% if session.get("rol") in ("kat_gorevlisi", "admin") %}
-            <a href="/kat-gorevlisi" {% if request.path.startswith('/kat-gorevlisi') %}class="aktif"{% endif %}>Kat Görevlisi</a>
-            {% endif %}
             {% if session.get("rol") == "admin" %}
+            <a href="/kat-gorevlisi" {% if request.path.startswith('/kat-gorevlisi') %}class="aktif"{% endif %}>Kat Görevlisi</a>
             <a href="/admin" {% if request.path.startswith('/admin') %}class="aktif"{% endif %}>Admin</a>
             {% endif %}
             {% if session.get("kullanici_id") %}
@@ -47,6 +61,7 @@
             <a class="nav-giris" href="/giris">Giriş Yap</a>
             {% endif %}
         </div>
+        {% endif %}
         <span class="nav-cizgi-takip" id="navCizgiTakip" aria-hidden="true"></span>
     </nav>
 

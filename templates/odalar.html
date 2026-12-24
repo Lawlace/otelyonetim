@@ -2,7 +2,6 @@
 
 {% block icerik %}
 {% set admin_mi = (not session.get("rol")) or (session.get("rol") == "admin") %}
-{% set gorevli_mi = session.get("rol") == "kat_gorevlisi" %}
 {% set resepsiyon_mi = session.get("rol") == "resepsiyon" %}
 <h1>Odalar</h1>
 
@@ -12,8 +11,6 @@
 
 {% if admin_mi %}
 <p><a class="buton" href="/oda-ekle">+ Yeni Oda Ekle</a></p>
-{% elif gorevli_mi %}
-<p><a class="buton buton-altin" href="/kat-gorevlisi">Kat Görevlisi Paneline Git</a></p>
 {% endif %}
 
 {% if odalar %}
@@ -25,7 +22,7 @@
             <th>Kapasite</th>
             <th>Gecelik Fiyat</th>
             <th>Durum</th>
-            {% if admin_mi or gorevli_mi or resepsiyon_mi %}
+            {% if admin_mi or resepsiyon_mi %}
             <th>İşlemler</th>
             {% endif %}
         </tr>
@@ -76,27 +73,6 @@
                 <form method="POST" action="/oda-sil/{{ oda['id'] }}" style="display:inline;">
                     <button type="submit">Sil</button>
                 </form>
-            </td>
-            {% elif gorevli_mi %}
-            <td>
-                {% if oda["durum"] == "Müsait" %}
-                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
-                    <input type="hidden" name="durum" value="Bakımda">
-                    <button type="submit">Bakıma Al</button>
-                </form>
-                {% elif oda["durum"] == "Bakımda" %}
-                <form method="POST" action="/oda-durum/{{ oda['id'] }}" style="display:inline;">
-                    <input type="hidden" name="durum" value="Müsait">
-                    <button type="submit" class="buton-altin">Temizlik Bitti (Müsait Yap)</button>
-                </form>
-                {% elif oda["bakim_talebi"] %}
-                <form method="POST" action="/oda-bakim-tamamla/{{ oda['id'] }}" style="display:inline;">
-                    <input type="hidden" name="hedef" value="/odalar">
-                    <button type="submit" class="buton-altin">Bakım Tamamlandı</button>
-                </form>
-                {% else %}
-                <span>Konaklama Devam Ediyor</span>
-                {% endif %}
             </td>
             {% elif resepsiyon_mi %}
             <td>

@@ -171,21 +171,14 @@ def kat_gorevlisi_paneli():
     bakim_gereken_odalar = [
         o for o in tum_odalar if o["durum"] == "Bakımda" or o.get("bakim_talebi", 0) == 1
     ]
-    musait_odalar = [o for o in tum_odalar if o["durum"] == "Müsait"]
-    dolu_odalar = [o for o in tum_odalar if o["durum"] == "Dolu"]
 
     ozet = {
-        "toplam_oda": len(tum_odalar),
         "bakim_gereken": len(bakim_gereken_odalar),
-        "musait": len(musait_odalar),
-        "dolu": len(dolu_odalar),
     }
     return render_template(
         "kat_gorevlisi.html",
         ozet=ozet,
         bakim_gereken_odalar=bakim_gereken_odalar,
-        musait_odalar=musait_odalar,
-        dolu_odalar=dolu_odalar,
     )
 
 
@@ -259,14 +252,11 @@ def oda_durum_degistir(oda_id):
         return redirect(hedef)
 
     if rol == "kat_gorevlisi":
-        if oda["durum"] == "Dolu" or secilen_durum == "Dolu":
+        if oda["durum"] != "Bakımda" or secilen_durum not in ("", "Müsait"):
             baglanti.close()
-            return "Kat görevlisi dolu odalar üzerinde işlem yapamaz ve odayı dolu durumuna getiremez.", 403
-
-        if secilen_durum in ("Müsait", "Bakımda"):
-            yeni_durum = secilen_durum
-        else:
-            yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
+            return "Kat görevlisi yalnızca bakımdaki odaların bakımını tamamlayabilir.", 403
+        yeni_durum = "Müsait"
+        hedef = "/kat-gorevlisi"
     elif rol == "resepsiyon":
         if oda["durum"] != "Dolu" or secilen_durum not in ("", "Müsait", "Bakımda"):
             baglanti.close()
