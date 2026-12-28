@@ -59,13 +59,9 @@ def baglan():
     baglanti = sqlite3.connect(db_yolu)
     baglanti.row_factory = sqlite3.Row
     baglanti.execute("PRAGMA foreign_keys = ON")
-    odalar_tablosu = baglanti.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='odalar'"
-    ).fetchone()
+    odalar_tablosu = baglanti.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='odalar'").fetchone()
     if odalar_tablosu and not _sutun_var_mi(baglanti, "odalar", "bakim_talebi"):
-        baglanti.execute(
-            "ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0"
-        )
+        baglanti.execute("ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0")
         baglanti.commit()
     return baglanti
 
@@ -77,17 +73,11 @@ def _sutun_var_mi(baglanti, tablo_adi, sutun_adi):
 
 def _eksik_sutunlari_ekle(baglanti):
     if not _sutun_var_mi(baglanti, "kullanicilar", "rol"):
-        baglanti.execute(
-            "ALTER TABLE kullanicilar ADD COLUMN rol TEXT NOT NULL DEFAULT 'kullanici'"
-        )
+        baglanti.execute("ALTER TABLE kullanicilar ADD COLUMN rol TEXT NOT NULL DEFAULT 'kullanici'")
     if not _sutun_var_mi(baglanti, "rezervasyonlar", "telefon"):
-        baglanti.execute(
-            "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
-        )
+        baglanti.execute("ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''")
     if not _sutun_var_mi(baglanti, "odalar", "bakim_talebi"):
-        baglanti.execute(
-            "ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0"
-        )
+        baglanti.execute("ALTER TABLE odalar ADD COLUMN bakim_talebi INTEGER NOT NULL DEFAULT 0")
 
 
 def init_db(db_yolu="otel.db"):

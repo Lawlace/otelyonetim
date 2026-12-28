@@ -211,15 +211,11 @@ def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client)
     assert "2 odada kullanımda olduğu için silinemez" in cok_html
     assert "<strong>Bahçe Süiti</strong>" in cok_html
 
-    kullanilmayan_sil = admin_client.post(
-        "/admin/oda-tipi-sil/5", follow_redirects=True
-    )
+    kullanilmayan_sil = admin_client.post("/admin/oda-tipi-sil/5", follow_redirects=True)
     assert kullanilmayan_sil.status_code == 200
     assert "<strong>Çatı Katı</strong>" not in kullanilmayan_sil.get_data(as_text=True)
 
-    gecersiz_id_sil = admin_client.post(
-        "/admin/oda-tipi-sil/999", follow_redirects=True
-    )
+    gecersiz_id_sil = admin_client.post("/admin/oda-tipi-sil/999", follow_redirects=True)
     assert gecersiz_id_sil.status_code == 200
     gecersiz_html = gecersiz_id_sil.get_data(as_text=True)
     assert "<strong>Standart Oda</strong>" in gecersiz_html
@@ -415,14 +411,10 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_bakim_akisi(tmp_path):
         follow_redirects=True,
     )
     assert bakim_bitti.status_code == 200
-    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in (
-        bakim_bitti.get_data(as_text=True)
-    )
+    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in (bakim_bitti.get_data(as_text=True))
 
     baglanti = sqlite3.connect(test_db)
-    durum, bakim_talebi = baglanti.execute(
-        "SELECT durum, bakim_talebi FROM odalar WHERE id = 2"
-    ).fetchone()
+    durum, bakim_talebi = baglanti.execute("SELECT durum, bakim_talebi FROM odalar WHERE id = 2").fetchone()
     baglanti.close()
     assert durum == "Müsait"
     assert bakim_talebi == 0
