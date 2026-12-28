@@ -28,6 +28,7 @@ def _port_acik_mi(host="127.0.0.1", port=5000):
 
 
 def _e2e_hesaplarini_hazirla(db_yolu):
+    init_db(db_yolu)
     baglanti = sqlite3.connect(db_yolu)
     baglanti.executemany(
         """
@@ -49,7 +50,7 @@ def canli_sunucu(tmp_path_factory):
         pytest.skip("Playwright kurulu degil.")
 
     if _port_acik_mi():
-        _e2e_hesaplarini_hazirla(flask_app.config.get("DATABASE", "otel.db"))
+        _e2e_hesaplarini_hazirla("otel.db")
         yield TABAN_URL
         return
 
