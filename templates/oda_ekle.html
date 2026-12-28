@@ -9,24 +9,24 @@
 
 <form method="POST" action="/oda-ekle">
     <p>
-        <label>Oda No:</label><br>
-        <input type="text" name="oda_no" required placeholder="Örn: 101">
+        <label for="oda_no">Oda No:</label><br>
+        <input type="text" id="oda_no" name="oda_no" required placeholder="Örn: 101">
     </p>
     <p>
-        <label>Oda Tipi:</label><br>
-        <select name="tip" required>
+        <label for="oda_tip">Oda Tipi:</label><br>
+        <select id="oda_tip" name="tip" required>
             {% for tip in oda_tipleri %}
             <option value="{{ tip }}">{{ tip }}</option>
             {% endfor %}
         </select>
     </p>
     <p>
-        <label>Kapasite (Kişi):</label><br>
-        <input type="number" name="kapasite" min="1" required>
+        <label for="oda_kapasite">Kapasite (Kişi):</label><br>
+        <input type="number" id="oda_kapasite" name="kapasite" min="1" required>
     </p>
     <p>
-        <label>Gecelik Fiyat (TL):</label><br>
-        <input type="number" step="0.01" name="gecelik_fiyat" min="0.01" required>
+        <label for="oda_fiyat">Gecelik Fiyat (TL):</label><br>
+        <input type="number" id="oda_fiyat" step="0.01" name="gecelik_fiyat" min="0.01" required>
     </p>
     <button type="submit">Odayı Kaydet</button>
 </form>

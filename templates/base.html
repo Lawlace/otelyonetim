@@ -51,7 +51,6 @@
             <a href="/rapor" {% if request.path == '/rapor' %}class="aktif"{% endif %}>Rapor</a>
             <a href="/hakkinda" {% if request.path == '/hakkinda' %}class="aktif"{% endif %}>Hakkında</a>
             {% if session.get("rol") == "admin" %}
-            <a href="/kat-gorevlisi" {% if request.path.startswith('/kat-gorevlisi') %}class="aktif"{% endif %}>Kat Görevlisi</a>
             <a href="/admin" {% if request.path.startswith('/admin') %}class="aktif"{% endif %}>Admin</a>
             {% endif %}
             {% if session.get("kullanici_id") %}
@@ -160,7 +159,13 @@
 
         const icerikKutusu = document.querySelector(".icerik");
 
+        const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
         function sayfaGecisiBaslat(hedef, tiklananNavLink) {
+            if (azaltilmisHareket && azaltilmisHareket.matches) {
+                window.location.href = hedef;
+                return;
+            }
             if (aktifLink) {
                 sessionStorage.setItem("navOncekiKonum", JSON.stringify(konumHesapla(aktifLink)));
                 if (tiklananNavLink) {
@@ -336,6 +341,10 @@
             gosterge.autocomplete = "off";
             gosterge.value = isoToTr(baslangicIso);
             if (zorunlu) gosterge.required = true;
+            if (orijinal.id) {
+                gosterge.id = orijinal.id;
+                orijinal.removeAttribute("id");
+            }
 
             orijinal.removeAttribute("name");
             orijinal.removeAttribute("required");

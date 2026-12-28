@@ -41,6 +41,7 @@
     <a class="buton buton-altin" href="/oda-ekle">+ Yeni Oda Ekle</a>
     <a class="buton" href="/kullanicilar">Kullanıcı Listesi</a>
     <a class="buton" href="/odalar">Oda Listesi</a>
+    <a class="buton" href="/kat-gorevlisi">Kat Görevlisi Paneli</a>
     <a class="buton" href="/rapor">Doluluk ve Gelir Raporu</a>
 </p>
 
@@ -77,12 +78,12 @@
 <h3>Yeni Oda Tipi Ekle</h3>
 <form method="POST" action="/admin/oda-tipi-ekle">
     <p>
-        <label>Oda Tipi Adı:</label><br>
-        <input type="text" name="ad" placeholder="Örn: Kral Dairesi" required>
+        <label for="oda_tipi_ad">Oda Tipi Adı:</label><br>
+        <input type="text" id="oda_tipi_ad" name="ad" placeholder="Örn: Kral Dairesi" required>
     </p>
     <p>
-        <label>Açıklama:</label><br>
-        <input type="text" name="aciklama" placeholder="Oda tipi hakkında kısa bilgi">
+        <label for="oda_tipi_aciklama">Açıklama:</label><br>
+        <input type="text" id="oda_tipi_aciklama" name="aciklama" placeholder="Oda tipi hakkında kısa bilgi">
     </p>
     <button type="submit">Oda Tipi Ekle</button>
 </form>
