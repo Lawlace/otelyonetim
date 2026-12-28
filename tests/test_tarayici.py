@@ -1,4 +1,5 @@
 import socket
+import sqlite3
 import threading
 import uuid
 from datetime import date, timedelta
@@ -26,12 +27,29 @@ def _port_acik_mi(host="127.0.0.1", port=5000):
         return False
 
 
+def _e2e_hesaplarini_hazirla(db_yolu):
+    baglanti = sqlite3.connect(db_yolu)
+    baglanti.executemany(
+        """
+        INSERT OR IGNORE INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        [
+            ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
+            ("Kat Görevlisi", "katgorevlisi@otel.com", "05001112233", "gorevli123", "kat_gorevlisi"),
+        ],
+    )
+    baglanti.commit()
+    baglanti.close()
+
+
 @pytest.fixture(scope="module", autouse=True)
 def canli_sunucu(tmp_path_factory):
     if sync_playwright is None:
         pytest.skip("Playwright kurulu degil.")
 
     if _port_acik_mi():
+        _e2e_hesaplarini_hazirla(flask_app.config.get("DATABASE", "otel.db"))
         yield TABAN_URL
         return
 
@@ -42,6 +60,7 @@ def canli_sunucu(tmp_path_factory):
     flask_app.config["TESTING"] = False
     flask_app.config["DATABASE"] = gecici_db
     init_db(gecici_db)
+    _e2e_hesaplarini_hazirla(gecici_db)
 
     sunucu = make_server("127.0.0.1", 5000, flask_app, threaded=True)
     is_parcasi = threading.Thread(target=sunucu.serve_forever, daemon=True)
@@ -88,9 +107,7 @@ def test_zorunlu_giris_yonlendirmesi_ve_admin_girisi():
         sayfa.get_by_label("Şifre:").fill("admin123")
         sayfa.get_by_role("button", name="Giriş Yap").click()
 
-        expect(
-            sayfa.get_by_role("heading", name="Yönetici (Admin) Paneli")
-        ).to_be_visible()
+        expect(sayfa.get_by_role("heading", name="Yönetici (Admin) Paneli")).to_be_visible()
         expect(sayfa.get_by_role("link", name="Çıkış")).to_be_visible()
         tarayici.close()
 
@@ -132,13 +149,9 @@ def test_rezervasyon_olusturma_checkout_sonrasi_kat_gorevlisi_bakim_akisi():
         _yeni_oda_olustur(sayfa, oda_no)
 
         sayfa.goto(f"{TABAN_URL}/rezervasyon-ekle")
-        expect(
-            sayfa.get_by_role("heading", name="Yeni Rezervasyon Oluştur")
-        ).to_be_visible()
+        expect(sayfa.get_by_role("heading", name="Yeni Rezervasyon Oluştur")).to_be_visible()
 
-        secenek_degeri = sayfa.locator(
-            f"#oda_secimi option:has-text('Oda {oda_no}')"
-        ).first.get_attribute("value")
+        secenek_degeri = sayfa.locator(f"#oda_secimi option:has-text('Oda {oda_no}')").first.get_attribute("value")
         sayfa.get_by_label("Oda:").select_option(secenek_degeri)
         sayfa.get_by_label("Oda İletişim Telefonu:").fill("05551234567")
         sayfa.get_by_label("Giriş Tarihi:").fill(giris_tr)
@@ -167,9 +180,7 @@ def test_rezervasyon_olusturma_checkout_sonrasi_kat_gorevlisi_bakim_akisi():
         sayfa.get_by_label("Şifre:").fill("gorevli123")
         sayfa.get_by_role("button", name="Giriş Yap").click()
 
-        expect(
-            sayfa.get_by_role("heading", name="Kat Görevlisi Paneli")
-        ).to_be_visible()
+        expect(sayfa.get_by_role("heading", name="Kat Görevlisi Paneli")).to_be_visible()
         bakim_satiri = sayfa.get_by_role("row").filter(has_text=oda_no)
         expect(bakim_satiri).to_be_visible()
         expect(bakim_satiri.get_by_text("Bakımda (Temizlik Gerekli)")).to_be_visible()
