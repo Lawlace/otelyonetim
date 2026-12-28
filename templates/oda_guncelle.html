@@ -9,28 +9,28 @@
 
 <form method="POST" action="/oda-guncelle/{{ oda['id'] }}">
     <p>
-        <label>Oda No:</label><br>
-        <input type="text" name="oda_no" value="{{ oda['oda_no'] }}" required>
+        <label for="guncelle_oda_no">Oda No:</label><br>
+        <input type="text" id="guncelle_oda_no" name="oda_no" value="{{ oda['oda_no'] }}" required>
     </p>
     <p>
-        <label>Oda Tipi:</label><br>
-        <select name="tip" required>
+        <label for="guncelle_oda_tip">Oda Tipi:</label><br>
+        <select id="guncelle_oda_tip" name="tip" required>
             {% for tip in oda_tipleri %}
             <option value="{{ tip }}" {% if oda["tip"] == tip %}selected{% endif %}>{{ tip }}</option>
             {% endfor %}
         </select>
     </p>
     <p>
-        <label>Kapasite (Kişi):</label><br>
-        <input type="number" name="kapasite" value="{{ oda['kapasite'] }}" min="1" required>
+        <label for="guncelle_kapasite">Kapasite (Kişi):</label><br>
+        <input type="number" id="guncelle_kapasite" name="kapasite" value="{{ oda['kapasite'] }}" min="1" required>
     </p>
     <p>
-        <label>Gecelik Fiyat (TL):</label><br>
-        <input type="number" step="0.01" name="gecelik_fiyat" value="{{ oda['gecelik_fiyat'] }}" min="0.01" required>
+        <label for="guncelle_fiyat">Gecelik Fiyat (TL):</label><br>
+        <input type="number" id="guncelle_fiyat" step="0.01" name="gecelik_fiyat" value="{{ oda['gecelik_fiyat'] }}" min="0.01" required>
     </p>
     <p>
-        <label>Durum:</label><br>
-        <select name="durum" required>
+        <label for="guncelle_durum">Durum:</label><br>
+        <select id="guncelle_durum" name="durum" required>
             <option value="Müsait" {% if oda["durum"] == "Müsait" %}selected{% endif %}>Müsait</option>
             <option value="Dolu" {% if oda["durum"] == "Dolu" %}selected{% endif %}>Dolu</option>
             <option value="Bakımda" {% if oda["durum"] == "Bakımda" %}selected{% endif %}>Bakımda</option>

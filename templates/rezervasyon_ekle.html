@@ -9,7 +9,7 @@
 
 <form method="POST" action="/rezervasyon-ekle">
     <p>
-        <label>Oda:</label><br>
+        <label for="oda_secimi">Oda:</label><br>
         <select name="oda_id" id="oda_secimi" required>
             {% for o in odalar %}
             <option value="{{ o['id'] }}" data-kapasite="{{ o['kapasite'] }}">
@@ -19,19 +19,19 @@
         </select>
     </p>
     <p>
-        <label>Oda İletişim Telefonu:</label><br>
-        <input type="text" name="telefon" minlength="10" maxlength="14" required placeholder="Örn: 05551112233">
+        <label for="rez_telefon">Oda İletişim Telefonu:</label><br>
+        <input type="text" id="rez_telefon" name="telefon" minlength="10" maxlength="14" required placeholder="Örn: 05551112233">
     </p>
     <p>
-        <label>Giriş Tarihi:</label><br>
-        <input type="date" name="giris_tarihi" required>
+        <label for="rez_giris_tarihi">Giriş Tarihi:</label><br>
+        <input type="date" id="rez_giris_tarihi" name="giris_tarihi" required>
     </p>
     <p>
-        <label>Çıkış Tarihi:</label><br>
-        <input type="date" name="cikis_tarihi" required>
+        <label for="rez_cikis_tarihi">Çıkış Tarihi:</label><br>
+        <input type="date" id="rez_cikis_tarihi" name="cikis_tarihi" required>
     </p>
     <p>
-        <label>Kişi Sayısı:</label><br>
+        <label for="kisi_sayisi">Kişi Sayısı:</label><br>
         <input type="number" name="kisi_sayisi" id="kisi_sayisi" min="1" value="1" required>
     </p>
 
@@ -68,16 +68,16 @@
             kutu.innerHTML = `
                 <strong>${i}. Misafir</strong>
                 <p>
-                    <label>TC Kimlik No (11 Hane):</label><br>
-                    <input type="text" name="tc_no" minlength="11" maxlength="11" pattern="\\d{11}" required placeholder="11 haneli TC No">
+                    <label for="tc_no_${i}">TC Kimlik No (11 Hane):</label><br>
+                    <input type="text" id="tc_no_${i}" name="tc_no" minlength="11" maxlength="11" pattern="\\d{11}" required placeholder="11 haneli TC No">
                 </p>
                 <p>
-                    <label>Ad:</label><br>
-                    <input type="text" name="ad" minlength="2" required>
+                    <label for="ad_${i}">Ad:</label><br>
+                    <input type="text" id="ad_${i}" name="ad" minlength="2" required>
                 </p>
                 <p>
-                    <label>Soyad:</label><br>
-                    <input type="text" name="soyad" minlength="2" required>
+                    <label for="soyad_${i}">Soyad:</label><br>
+                    <input type="text" id="soyad_${i}" name="soyad" minlength="2" required>
                 </p>
             `;
             alanlarDiv.appendChild(kutu);

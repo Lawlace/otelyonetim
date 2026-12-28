@@ -68,9 +68,7 @@ def test_konaklama_fiyat_sinir_degerleri(
         "ters_tarih_cikis_giristen_once",
     ],
 )
-def test_konaklama_hesapla_gecersiz_girdiler_hata_firlatir(
-    giris, cikis, gecelik_fiyat
-):
+def test_konaklama_hesapla_gecersiz_girdiler_hata_firlatir(giris, cikis, gecelik_fiyat):
     with pytest.raises(ValueError):
         konaklama_hesapla(giris, cikis, gecelik_fiyat)
 
