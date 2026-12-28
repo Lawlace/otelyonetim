@@ -1,0 +1,49 @@
+name: Hata raporu
+description: Uygulamada karşılaştığınız bir hatayı adım adım bildirin
+title: "[Hata] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Tekrarlama adımları
+      description: Hatayı yeniden üretmek için izlenen adımları numaralandırarak yazın.
+      placeholder: |
+        1. /giris sayfasına git
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Beklenen davranış
+      description: Normal şartlarda ne olmasını bekliyordunuz?
+    validations:
+      required: true
+
+  - type: textarea
+    id: gerceklesen
+    attributes:
+      label: Gerçekleşen davranış
+      description: Gerçekte ne oldu veya hangi hata mesajı göründü?
+    validations:
+      required: true
+
+  - type: input
+    id: ortam
+    attributes:
+      label: Ortam bilgisi
+      description: Tarayıcı, işletim sistemi ve commit numarası (git log --oneline -1)
+      placeholder: "Chrome / macOS / commit abc1234"
+
+  - type: dropdown
+    id: onem
+    attributes:
+      label: Önem derecesi
+      options:
+        - Düşük
+        - Orta
+        - Yüksek
+    validations:
+      required: true

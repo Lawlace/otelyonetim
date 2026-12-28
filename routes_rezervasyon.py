@@ -1,21 +1,17 @@
 import re
-from datetime import datetime, date
-from flask import Blueprint, render_template, request, redirect, session
-from db import baglan
+from datetime import date, datetime
 
+from flask import Blueprint, redirect, render_template, request, session
+
+from db import baglan
 
 bp_rezervasyon = Blueprint("rezervasyon", __name__)
 
 
 def _rezervasyon_semasi_hazirla(baglanti):
-    sutunlar = [
-        satir["name"]
-        for satir in baglanti.execute("PRAGMA table_info(rezervasyonlar)").fetchall()
-    ]
+    sutunlar = [satir["name"] for satir in baglanti.execute("PRAGMA table_info(rezervasyonlar)").fetchall()]
     if "telefon" not in sutunlar:
-        baglanti.execute(
-            "ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''"
-        )
+        baglanti.execute("ALTER TABLE rezervasyonlar ADD COLUMN telefon TEXT NOT NULL DEFAULT ''")
     baglanti.execute(
         """
         CREATE TABLE IF NOT EXISTS rezervasyon_misafirleri (
@@ -33,7 +29,10 @@ def _rezervasyon_semasi_hazirla(baglanti):
 def _telefon_dogrula(telefon_raw):
     temiz = re.sub(r"[\s\-\(\)]", "", telefon_raw.strip())
     if not temiz.isdigit() or len(temiz) not in (10, 11):
-        return None, "İletişim telefonu sadece rakamlardan oluşmalı ve 10-11 hane olmalıdır."
+        return (
+            None,
+            "İletişim telefonu sadece rakamlardan oluşmalı ve 10-11 hane olmalıdır.",
+        )
     return temiz, None
 
 
@@ -43,7 +42,10 @@ def _misafirleri_dogrula(form, kisi_sayisi):
     soyad_list = form.getlist("soyad")
 
     if len(tc_list) != kisi_sayisi or len(ad_list) != kisi_sayisi or len(soyad_list) != kisi_sayisi:
-        return None, f"{kisi_sayisi} misafir için tüm kimlik ve ad-soyad alanları doldurulmalıdır."
+        return (
+            None,
+            f"{kisi_sayisi} misafir için tüm kimlik ve ad-soyad alanları doldurulmalıdır.",
+        )
 
     misafirler = []
     for i in range(kisi_sayisi):
@@ -52,7 +54,10 @@ def _misafirleri_dogrula(form, kisi_sayisi):
         soyad = " ".join(soyad_list[i].split())
 
         if len(tc) != 11 or not tc.isdigit() or tc.startswith("0"):
-            return None, f"{i + 1}. misafirin TC Kimlik Numarası 11 haneli rakam olmalı ve 0 ile başlamamalıdır."
+            return (
+                None,
+                f"{i + 1}. misafirin TC Kimlik Numarası 11 haneli rakam olmalı ve 0 ile başlamamalıdır.",
+            )
         if len(ad) < 2 or len(soyad) < 2:
             return None, f"{i + 1}. misafirin ad ve soyadı en az 2 karakter olmalıdır."
 
@@ -101,9 +106,7 @@ def rezervasyon_listesi():
 
 
 def _odalar_seceneklerini_getir(baglanti):
-    return baglanti.execute(
-        "SELECT id, oda_no, tip, kapasite, gecelik_fiyat, durum FROM odalar ORDER BY oda_no"
-    ).fetchall()
+    return baglanti.execute("SELECT id, oda_no, tip, kapasite, gecelik_fiyat, durum FROM odalar ORDER BY oda_no").fetchall()
 
 
 def _hata_yaniti(baglanti, odalar, mesaj):
@@ -134,19 +137,13 @@ def rezervasyon_ekle():
 
         if not oturum_kullanici_id:
             return _hata_yaniti(
-                baglanti, odalar, "Aktif kullanıcı oturumu bulunamadı. Lütfen tekrar giriş yapın."
+                baglanti,
+                odalar,
+                "Aktif kullanıcı oturumu bulunamadı. Lütfen tekrar giriş yapın.",
             )
 
-        if (
-            not oda_id_str
-            or not giris_str
-            or not cikis_str
-            or not kisi_str
-            or not telefon_raw.strip()
-        ):
-            return _hata_yaniti(
-                baglanti, odalar, "Lütfen tüm alanları doldurun."
-            )
+        if not oda_id_str or not giris_str or not cikis_str or not kisi_str or not telefon_raw.strip():
+            return _hata_yaniti(baglanti, odalar, "Lütfen tüm alanları doldurun.")
 
         telefon, tel_hata = _telefon_dogrula(telefon_raw)
         if tel_hata:
@@ -181,16 +178,10 @@ def rezervasyon_ekle():
             )
 
         if kisi_sayisi <= 0:
-            return _hata_yaniti(
-                baglanti, odalar, "Kişi sayısı en az 1 olmalıdır."
-            )
+            return _hata_yaniti(baglanti, odalar, "Kişi sayısı en az 1 olmalıdır.")
 
-        kullanici = baglanti.execute(
-            "SELECT id FROM kullanicilar WHERE id = ?", (kullanici_id,)
-        ).fetchone()
-        oda = baglanti.execute(
-            "SELECT * FROM odalar WHERE id = ?", (oda_id,)
-        ).fetchone()
+        kullanici = baglanti.execute("SELECT id FROM kullanicilar WHERE id = ?", (kullanici_id,)).fetchone()
+        oda = baglanti.execute("SELECT * FROM odalar WHERE id = ?", (oda_id,)).fetchone()
 
         if kullanici is None:
             return _hata_yaniti(
@@ -317,15 +308,16 @@ def rezervasyon_detay(rez_id):
 
 def _rezervasyon_durum_guncelle(rez_id, yeni_durum):
     baglanti = baglan()
-    mevcut = baglanti.execute(
-        "SELECT oda_id, durum FROM rezervasyonlar WHERE id = ?", (rez_id,)
-    ).fetchone()
+    mevcut = baglanti.execute("SELECT oda_id, durum FROM rezervasyonlar WHERE id = ?", (rez_id,)).fetchone()
 
     if mevcut is None:
         baglanti.close()
         return "Rezervasyon bulunamadı.", 404
 
-    if mevcut["durum"] == "İptal Edildi" and yeni_durum in ("Giriş Yapıldı", "Çıkış Yapıldı"):
+    if mevcut["durum"] == "İptal Edildi" and yeni_durum in (
+        "Giriş Yapıldı",
+        "Çıkış Yapıldı",
+    ):
         baglanti.close()
         return "İptal edilmiş rezervasyona giriş yapılamaz.", 400
 

@@ -1,6 +1,6 @@
-from flask import Blueprint, render_template, request, redirect, session
-from db import baglan
+from flask import Blueprint, redirect, render_template, request, session
 
+from db import baglan
 
 bp_oda = Blueprint("oda", __name__)
 
@@ -9,9 +9,7 @@ ODA_DURUMLARI = ("Müsait", "Dolu", "Bakımda")
 
 
 def _oda_tiplerini_getir(baglanti):
-    tablo = baglanti.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='oda_tipleri'"
-    ).fetchone()
+    tablo = baglanti.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='oda_tipleri'").fetchone()
     if tablo:
         kayitlar = baglanti.execute("SELECT ad FROM oda_tipleri ORDER BY id").fetchall()
         if kayitlar:
@@ -25,7 +23,7 @@ def _oda_form_dogrula(form, gecerli_tipler):
     kapasite_str = form.get("kapasite", "").strip()
     fiyat_str = form.get("gecelik_fiyat", "").strip()
 
-    if not oda_no or not tip or not kapasite_str or not fiyat_str:
+    if not all((oda_no, tip, kapasite_str, fiyat_str)):
         return None, "Lütfen tüm alanları doldurun."
 
     if tip not in gecerli_tipler:
@@ -61,39 +59,37 @@ def oda_ekle():
     baglanti = baglan()
     oda_tipleri = _oda_tiplerini_getir(baglanti)
 
-    if request.method == "POST":
-        veri, hata = _oda_form_dogrula(request.form, oda_tipleri)
-        if hata:
-            baglanti.close()
-            return (
-                render_template("oda_ekle.html", oda_tipleri=oda_tipleri, hata=hata),
-                400,
-            )
-
-        mevcut = baglanti.execute(
-            "SELECT id FROM odalar WHERE oda_no = ?", (veri["oda_no"],)
-        ).fetchone()
-        if mevcut:
-            baglanti.close()
-            return (
-                render_template(
-                    "oda_ekle.html",
-                    oda_tipleri=oda_tipleri,
-                    hata="Bu oda numarası zaten kayıtlı.",
-                ),
-                400,
-            )
-
-        baglanti.execute(
-            "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, 'Müsait')",
-            (veri["oda_no"], veri["tip"], veri["kapasite"], veri["gecelik_fiyat"]),
-        )
-        baglanti.commit()
+    if request.method != "POST":
         baglanti.close()
-        return redirect("/odalar")
+        return render_template("oda_ekle.html", oda_tipleri=oda_tipleri)
 
+    veri, hata = _oda_form_dogrula(request.form, oda_tipleri)
+    if hata:
+        baglanti.close()
+        return (
+            render_template("oda_ekle.html", oda_tipleri=oda_tipleri, hata=hata),
+            400,
+        )
+
+    mevcut = baglanti.execute("SELECT id FROM odalar WHERE oda_no = ?", (veri["oda_no"],)).fetchone()
+    if mevcut:
+        baglanti.close()
+        return (
+            render_template(
+                "oda_ekle.html",
+                oda_tipleri=oda_tipleri,
+                hata="Bu oda numarası zaten kayıtlı.",
+            ),
+            400,
+        )
+
+    baglanti.execute(
+        "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, 'Müsait')",
+        (veri["oda_no"], veri["tip"], veri["kapasite"], veri["gecelik_fiyat"]),
+    )
+    baglanti.commit()
     baglanti.close()
-    return render_template("oda_ekle.html", oda_tipleri=oda_tipleri)
+    return redirect("/odalar")
 
 
 @bp_oda.route("/oda-guncelle/<int:oda_id>", methods=["GET", "POST"])
@@ -108,57 +104,57 @@ def oda_guncelle(oda_id):
     if oda["tip"] not in oda_tipleri:
         oda_tipleri.append(oda["tip"])
 
-    if request.method == "POST":
-        veri, hata = _oda_form_dogrula(request.form, oda_tipleri)
-        durum = request.form.get("durum", oda["durum"]).strip()
-        if not hata and durum not in ODA_DURUMLARI:
-            hata = "Geçersiz oda durumu seçildi."
-
-        if hata:
-            baglanti.close()
-            return (
-                render_template(
-                    "oda_guncelle.html",
-                    oda=oda,
-                    oda_tipleri=oda_tipleri,
-                    hata=hata,
-                ),
-                400,
-            )
-
-        cakisan = baglanti.execute(
-            "SELECT id FROM odalar WHERE oda_no = ? AND id != ?",
-            (veri["oda_no"], oda_id),
-        ).fetchone()
-        if cakisan:
-            baglanti.close()
-            return (
-                render_template(
-                    "oda_guncelle.html",
-                    oda=oda,
-                    oda_tipleri=oda_tipleri,
-                    hata="Bu oda numarası başka bir odada kullanılıyor.",
-                ),
-                400,
-            )
-
-        baglanti.execute(
-            "UPDATE odalar SET oda_no = ?, tip = ?, kapasite = ?, gecelik_fiyat = ?, durum = ? WHERE id = ?",
-            (
-                veri["oda_no"],
-                veri["tip"],
-                veri["kapasite"],
-                veri["gecelik_fiyat"],
-                durum,
-                oda_id,
-            ),
-        )
-        baglanti.commit()
+    if request.method != "POST":
         baglanti.close()
-        return redirect("/odalar")
+        return render_template("oda_guncelle.html", oda=oda, oda_tipleri=oda_tipleri)
 
+    veri, hata = _oda_form_dogrula(request.form, oda_tipleri)
+    durum = request.form.get("durum", oda["durum"]).strip()
+    if not hata and durum not in ODA_DURUMLARI:
+        hata = "Geçersiz oda durumu seçildi."
+
+    if hata:
+        baglanti.close()
+        return (
+            render_template(
+                "oda_guncelle.html",
+                oda=oda,
+                oda_tipleri=oda_tipleri,
+                hata=hata,
+            ),
+            400,
+        )
+
+    cakisan = baglanti.execute(
+        "SELECT id FROM odalar WHERE oda_no = ? AND id != ?",
+        (veri["oda_no"], oda_id),
+    ).fetchone()
+    if cakisan:
+        baglanti.close()
+        return (
+            render_template(
+                "oda_guncelle.html",
+                oda=oda,
+                oda_tipleri=oda_tipleri,
+                hata="Bu oda numarası başka bir odada kullanılıyor.",
+            ),
+            400,
+        )
+
+    baglanti.execute(
+        "UPDATE odalar SET oda_no = ?, tip = ?, kapasite = ?, gecelik_fiyat = ?, durum = ? WHERE id = ?",
+        (
+            veri["oda_no"],
+            veri["tip"],
+            veri["kapasite"],
+            veri["gecelik_fiyat"],
+            durum,
+            oda_id,
+        ),
+    )
+    baglanti.commit()
     baglanti.close()
-    return render_template("oda_guncelle.html", oda=oda, oda_tipleri=oda_tipleri)
+    return redirect("/odalar")
 
 
 @bp_oda.get("/kat-gorevlisi")
@@ -168,9 +164,7 @@ def kat_gorevlisi_paneli():
     baglanti.close()
 
     tum_odalar = [dict(satir) for satir in odalar_db]
-    bakim_gereken_odalar = [
-        o for o in tum_odalar if o["durum"] == "Bakımda" or o.get("bakim_talebi", 0) == 1
-    ]
+    bakim_gereken_odalar = [o for o in tum_odalar if o["durum"] == "Bakımda" or o.get("bakim_talebi", 0) == 1]
 
     ozet = {
         "bakim_gereken": len(bakim_gereken_odalar),
@@ -185,9 +179,7 @@ def kat_gorevlisi_paneli():
 @bp_oda.post("/oda-bakim-talebi/<int:oda_id>")
 def oda_bakim_talebi_olustur(oda_id):
     baglanti = baglan()
-    oda = baglanti.execute(
-        "SELECT id, durum FROM odalar WHERE id = ?", (oda_id,)
-    ).fetchone()
+    oda = baglanti.execute("SELECT id, durum FROM odalar WHERE id = ?", (oda_id,)).fetchone()
     if oda is None:
         baglanti.close()
         return "Oda bulunamadı.", 404
@@ -212,9 +204,7 @@ def oda_bakim_talebi_tamamla(oda_id):
         hedef = "/kat-gorevlisi"
 
     baglanti = baglan()
-    oda = baglanti.execute(
-        "SELECT id, durum, bakim_talebi FROM odalar WHERE id = ?", (oda_id,)
-    ).fetchone()
+    oda = baglanti.execute("SELECT id, durum, bakim_talebi FROM odalar WHERE id = ?", (oda_id,)).fetchone()
     if oda is None:
         baglanti.close()
         return redirect(hedef)
@@ -234,6 +224,44 @@ def oda_bakim_talebi_tamamla(oda_id):
     return redirect(hedef)
 
 
+def _admin_yeni_durumu(mevcut_durum, secilen_durum):
+    if mevcut_durum == "Dolu" and secilen_durum in ("", "Müsait"):
+        return "Bakımda"
+    if secilen_durum in ODA_DURUMLARI:
+        return secilen_durum
+    return "Bakımda" if mevcut_durum == "Müsait" else "Müsait"
+
+
+def _rol_bazli_yeni_durum(rol, mevcut_durum, secilen_durum, hedef):
+    if rol == "kat_gorevlisi":
+        if mevcut_durum != "Bakımda" or secilen_durum not in ("", "Müsait"):
+            return (
+                None,
+                hedef,
+                "Kat görevlisi yalnızca bakımdaki odaların bakımını tamamlayabilir.",
+            )
+        return "Müsait", "/kat-gorevlisi", None
+
+    if rol == "resepsiyon":
+        if mevcut_durum != "Dolu" or secilen_durum not in ("", "Müsait", "Bakımda"):
+            return (
+                None,
+                hedef,
+                "Resepsiyon görevlisi yalnızca dolu odaların çıkış işlemini yapabilir.",
+            )
+        return "Bakımda", hedef, None
+
+    return _admin_yeni_durumu(mevcut_durum, secilen_durum), hedef, None
+
+
+def _yeni_bakim_talebi_degeri(yeni_durum, mevcut_talep):
+    if yeni_durum == "Bakımda":
+        return 1
+    if yeni_durum == "Müsait":
+        return 0
+    return mevcut_talep
+
+
 @bp_oda.post("/oda-durum/<int:oda_id>")
 def oda_durum_degistir(oda_id):
     hedef = request.form.get("hedef", "/odalar").strip()
@@ -244,31 +272,15 @@ def oda_durum_degistir(oda_id):
     secilen_durum = request.form.get("durum", "").strip()
 
     baglanti = baglan()
-    oda = baglanti.execute(
-        "SELECT durum, bakim_talebi FROM odalar WHERE id = ?", (oda_id,)
-    ).fetchone()
+    oda = baglanti.execute("SELECT durum, bakim_talebi FROM odalar WHERE id = ?", (oda_id,)).fetchone()
     if oda is None:
         baglanti.close()
         return redirect(hedef)
 
-    if rol == "kat_gorevlisi":
-        if oda["durum"] != "Bakımda" or secilen_durum not in ("", "Müsait"):
-            baglanti.close()
-            return "Kat görevlisi yalnızca bakımdaki odaların bakımını tamamlayabilir.", 403
-        yeni_durum = "Müsait"
-        hedef = "/kat-gorevlisi"
-    elif rol == "resepsiyon":
-        if oda["durum"] != "Dolu" or secilen_durum not in ("", "Müsait", "Bakımda"):
-            baglanti.close()
-            return "Resepsiyon görevlisi yalnızca dolu odaların çıkış işlemini yapabilir.", 403
-        yeni_durum = "Bakımda"
-    else:
-        if oda["durum"] == "Dolu" and secilen_durum in ("", "Müsait"):
-            yeni_durum = "Bakımda"
-        elif secilen_durum in ODA_DURUMLARI:
-            yeni_durum = secilen_durum
-        else:
-            yeni_durum = "Bakımda" if oda["durum"] == "Müsait" else "Müsait"
+    yeni_durum, hedef, hata = _rol_bazli_yeni_durum(rol, oda["durum"], secilen_durum, hedef)
+    if hata is not None:
+        baglanti.close()
+        return hata, 403
 
     if oda["durum"] == "Dolu" and yeni_durum == "Bakımda":
         baglanti.execute(
@@ -276,7 +288,7 @@ def oda_durum_degistir(oda_id):
             (oda_id,),
         )
 
-    yeni_bakim_talebi = 1 if yeni_durum == "Bakımda" else (0 if yeni_durum == "Müsait" else oda["bakim_talebi"])
+    yeni_bakim_talebi = _yeni_bakim_talebi_degeri(yeni_durum, oda["bakim_talebi"])
     baglanti.execute(
         "UPDATE odalar SET durum = ?, bakim_talebi = ? WHERE id = ?",
         (yeni_durum, yeni_bakim_talebi, oda_id),

@@ -1,5 +1,7 @@
 # Otel Rezervasyon Yönetim Sistemi
 
+![CI](https://github.com/Lawlace/otelyonetim/actions/workflows/ci.yml/badge.svg)
+
 **Canlı Yayın (Demo) Adresi:** https://otelyonetimaku-h8gzhqh0hqaza3cr.spaincentral-01.azurewebsites.net
 
 Python, Flask ve SQLite (`otel.db`) kullanılarak geliştirilmiş, saf HTML5 + CSS3 tabanlı, rol yetkili **15 sayfalık** Otel Rezervasyon Yönetim Sistemi.
@@ -45,18 +47,19 @@ Uygulamada tüm iç sayfalar oturum kontrolü (`@app.before_request`) ile korunu
   - `resepsiyon`: Ana sayfa, oda listesi, müsait oda arama, rezervasyon oluşturma/listeleme/detay ve hakkında sayfalarına erişebilir; dolu odalar için **Bakım Talebi Oluştur** butonuyla kat görevlilerine bildirim gönderebilir ve dolu odadan çıkış yaptığında (**Çıkış Yap / Müsait Yap**) otomatik bakım talebi oluşturarak odayı kat görevlisi bakımına (`Bakımda`) aktarır. Kat görevlisi bakımı tamamladıktan sonra oda tekrar `Müsait` olur.
   - `kullanici`: Ana sayfa, oda listesi görüntüleme, müsait oda arama, rezervasyon oluşturma/listeleme/detay ve hakkında sayfalarına erişebilir; yönetim, resepsiyon oda durumu ve kat görevlisi rotalarına erişimi `403` ile engellenir.
 
-## Testleri Çalıştırma
+## Statik Analiz ve Testleri Çalıştırma
 
-Pytest testleri `tests/conftest.py` üzerinden geçici ve izole test veritabanı kullanır (GitHub Actions otomatik CI akışı mevcuttur):
+Kod stili ve karmaşıklık denetimi (`ruff.toml`) için:
 
 ```bash
-pytest -v
+python -m ruff check .
+python -m ruff format --check .
 ```
 
-Kod kapsama (coverage) raporu ile çalıştırmak için:
+Pytest birim, entegrasyon ve dal kapsamı (`--cov-branch`) testleri için:
 
 ```bash
-pytest --cov=.
+python -m pytest -v --cov=. --cov-branch --cov-report=term-missing
 ```
 
 ## Sayfa Listesi (15 Sayfa)

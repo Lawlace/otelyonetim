@@ -1,5 +1,6 @@
 import sqlite3
 from datetime import date, timedelta
+
 from app import app as flask_app
 
 
@@ -141,7 +142,13 @@ def test_dolu_oda_silinemez_ve_rezervasyon_korunur(client):
     baglanti = sqlite3.connect(flask_app.config["DATABASE"])
     baglanti.execute(
         "INSERT INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol) VALUES (?, ?, ?, ?, ?)",
-        ("Konaklayan Misafir", "konaklayan@otel.com", "05551112233", "1234", "kullanici"),
+        (
+            "Konaklayan Misafir",
+            "konaklayan@otel.com",
+            "05551112233",
+            "1234",
+            "kullanici",
+        ),
     )
     baglanti.execute(
         "INSERT INTO odalar (oda_no, tip, kapasite, gecelik_fiyat, durum) VALUES (?, ?, ?, ?, ?)",

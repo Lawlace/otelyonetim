@@ -1,7 +1,8 @@
-from datetime import datetime, date
-from flask import Blueprint, render_template, request
-from db import baglan
+from datetime import date, datetime
 
+from flask import Blueprint, render_template, request
+
+from db import baglan
 
 bp_arama_fiyat = Blueprint("arama_fiyat", __name__)
 
@@ -33,6 +34,66 @@ def konaklama_hesapla(giris_str, cikis_str, gecelik_fiyat):
     }
 
 
+def _musait_hata_yaniti(filtre, hata):
+    return (
+        render_template(
+            "musait_odalar.html",
+            odalar=[],
+            filtre=filtre,
+            arama_yapildi=False,
+            hata=hata,
+        ),
+        400,
+    )
+
+
+def _tarihli_musait_odalari_getir(giris_str, cikis_str, kisi_sayisi, filtre):
+    if not giris_str or not cikis_str:
+        return _musait_hata_yaniti(filtre, "Lütfen hem giriş hem çıkış tarihini seçin.")
+
+    try:
+        giris_tarihi = datetime.strptime(giris_str, "%Y-%m-%d").date()
+        if giris_tarihi < date.today():
+            raise ValueError("Geçmiş bir tarih için müsaitlik sorgulanamaz. Lütfen bugün veya ileri bir giriş tarihi seçin.")
+        konaklama_hesapla(giris_str, cikis_str, 100)
+    except ValueError as err:
+        return _musait_hata_yaniti(filtre, str(err))
+
+    baglanti = baglan()
+    uygun_odalar_db = baglanti.execute(
+        """
+        SELECT * FROM odalar o
+        WHERE o.durum != 'Bakımda'
+          AND o.kapasite >= ?
+          AND o.id NOT IN (
+              SELECT r.oda_id FROM rezervasyonlar r
+              WHERE r.durum != 'İptal Edildi'
+                AND r.giris_tarihi < ?
+                AND r.cikis_tarihi > ?
+          )
+        ORDER BY o.gecelik_fiyat ASC, o.oda_no ASC
+        """,
+        (kisi_sayisi, cikis_str, giris_str),
+    ).fetchall()
+    baglanti.close()
+
+    sonuclar = []
+    for satir in uygun_odalar_db:
+        oda = dict(satir)
+        hesap = konaklama_hesapla(giris_str, cikis_str, oda["gecelik_fiyat"])
+        oda["gece_sayisi"] = hesap["gece_sayisi"]
+        oda["toplam_fiyat"] = hesap["toplam_fiyat"]
+        oda["indirim_uygulandi"] = hesap["indirim_uygulandi"]
+        sonuclar.append(oda)
+
+    return render_template(
+        "musait_odalar.html",
+        odalar=sonuclar,
+        filtre=filtre,
+        arama_yapildi=True,
+    )
+
+
 @bp_arama_fiyat.get("/musait-odalar")
 def musait_odalar():
     giris_str = request.args.get("giris_tarihi", "").strip()
@@ -48,96 +109,13 @@ def musait_odalar():
     try:
         kisi_sayisi = int(kisi_str) if kisi_str else 1
     except ValueError:
-        return (
-            render_template(
-                "musait_odalar.html",
-                odalar=[],
-                filtre=filtre,
-                arama_yapildi=False,
-                hata="Kişi sayısı sayısal bir değer olmalıdır.",
-            ),
-            400,
-        )
+        return _musait_hata_yaniti(filtre, "Kişi sayısı sayısal bir değer olmalıdır.")
 
     if kisi_sayisi <= 0:
-        return (
-            render_template(
-                "musait_odalar.html",
-                odalar=[],
-                filtre=filtre,
-                arama_yapildi=False,
-                hata="Kişi sayısı en az 1 olmalıdır.",
-            ),
-            400,
-        )
+        return _musait_hata_yaniti(filtre, "Kişi sayısı en az 1 olmalıdır.")
 
-    arama_yapildi = bool(giris_str or cikis_str)
-
-    if arama_yapildi:
-        if not giris_str or not cikis_str:
-            return (
-                render_template(
-                    "musait_odalar.html",
-                    odalar=[],
-                    filtre=filtre,
-                    arama_yapildi=False,
-                    hata="Lütfen hem giriş hem çıkış tarihini seçin.",
-                ),
-                400,
-            )
-
-        try:
-            giris_tarihi = datetime.strptime(giris_str, "%Y-%m-%d").date()
-            if giris_tarihi < date.today():
-                raise ValueError(
-                    "Geçmiş bir tarih için müsaitlik sorgulanamaz. Lütfen bugün veya ileri bir giriş tarihi seçin."
-                )
-            konaklama_hesapla(giris_str, cikis_str, 100)
-        except ValueError as err:
-            return (
-                render_template(
-                    "musait_odalar.html",
-                    odalar=[],
-                    filtre=filtre,
-                    arama_yapildi=False,
-                    hata=str(err),
-                ),
-                400,
-            )
-
-        baglanti = baglan()
-        uygun_odalar_db = baglanti.execute(
-            """
-            SELECT * FROM odalar o
-            WHERE o.durum != 'Bakımda'
-              AND o.kapasite >= ?
-              AND o.id NOT IN (
-                  SELECT r.oda_id FROM rezervasyonlar r
-                  WHERE r.durum != 'İptal Edildi'
-                    AND r.giris_tarihi < ?
-                    AND r.cikis_tarihi > ?
-              )
-            ORDER BY o.gecelik_fiyat ASC, o.oda_no ASC
-            """,
-            (kisi_sayisi, cikis_str, giris_str),
-        ).fetchall()
-        baglanti.close()
-
-        sonuclar = []
-        for satir in uygun_odalar_db:
-            oda = dict(satir)
-            hesap = konaklama_hesapla(giris_str, cikis_str, oda["gecelik_fiyat"])
-            oda["gece_sayisi"] = hesap["gece_sayisi"]
-            oda["toplam_fiyat"] = hesap["toplam_fiyat"]
-            oda["indirim_uygulandi"] = hesap["indirim_uygulandi"]
-            sonuclar.append(oda)
-
-        return render_template(
-            "musait_odalar.html",
-            odalar=sonuclar,
-            filtre=filtre,
-            arama_yapildi=True,
-        )
+    if giris_str or cikis_str:
+        return _tarihli_musait_odalari_getir(giris_str, cikis_str, kisi_sayisi, filtre)
 
     baglanti = baglan()
     odalar_db = baglanti.execute(
@@ -164,24 +142,14 @@ def otel_raporu():
     baglanti = baglan()
 
     toplam_oda = baglanti.execute("SELECT COUNT(*) FROM odalar").fetchone()[0]
-    musait_oda = baglanti.execute(
-        "SELECT COUNT(*) FROM odalar WHERE durum = 'Müsait'"
-    ).fetchone()[0]
-    dolu_oda = baglanti.execute(
-        "SELECT COUNT(*) FROM odalar WHERE durum = 'Dolu'"
-    ).fetchone()[0]
-    bakimdaki_oda = baglanti.execute(
-        "SELECT COUNT(*) FROM odalar WHERE durum = 'Bakımda'"
-    ).fetchone()[0]
+    musait_oda = baglanti.execute("SELECT COUNT(*) FROM odalar WHERE durum = 'Müsait'").fetchone()[0]
+    dolu_oda = baglanti.execute("SELECT COUNT(*) FROM odalar WHERE durum = 'Dolu'").fetchone()[0]
+    bakimdaki_oda = baglanti.execute("SELECT COUNT(*) FROM odalar WHERE durum = 'Bakımda'").fetchone()[0]
 
     kayitli_misafir = baglanti.execute("SELECT COUNT(*) FROM kullanicilar").fetchone()[0]
 
-    aktif_rezervasyon = baglanti.execute(
-        "SELECT COUNT(*) FROM rezervasyonlar WHERE durum != 'İptal Edildi'"
-    ).fetchone()[0]
-    iptal_rezervasyon = baglanti.execute(
-        "SELECT COUNT(*) FROM rezervasyonlar WHERE durum = 'İptal Edildi'"
-    ).fetchone()[0]
+    aktif_rezervasyon = baglanti.execute("SELECT COUNT(*) FROM rezervasyonlar WHERE durum != 'İptal Edildi'").fetchone()[0]
+    iptal_rezervasyon = baglanti.execute("SELECT COUNT(*) FROM rezervasyonlar WHERE durum = 'İptal Edildi'").fetchone()[0]
 
     toplam_gelir_ham = baglanti.execute(
         "SELECT COALESCE(SUM(toplam_fiyat), 0) FROM rezervasyonlar WHERE durum != 'İptal Edildi'"
@@ -218,4 +186,3 @@ def otel_raporu():
     tip_dagilimi = [dict(satir) for satir in tip_dagilimi_db]
 
     return render_template("rapor.html", rapor=rapor, tip_dagilimi=tip_dagilimi)
-

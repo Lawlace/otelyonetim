@@ -1,3 +1,25 @@
+import sqlite3
+
+from app import app as flask_app
+from conftest import _test_uygulamasi_hazirla
+
+
+def _test_oda_tiplerini_ekle():
+    baglanti = sqlite3.connect(flask_app.config["DATABASE"])
+    mevcut_sayi = baglanti.execute("SELECT COUNT(*) FROM oda_tipleri").fetchone()[0]
+    if mevcut_sayi == 0:
+        baglanti.executemany(
+            "INSERT INTO oda_tipleri (ad, varsayilan_kapasite, aciklama) VALUES (?, ?, ?)",
+            [
+                ("Standart Oda", 2, "Standart konaklama odası"),
+                ("Aile Odası", 4, "Geniş aile odası"),
+                ("Lüks Oda", 3, "Özel oturma alanlı lüks oda"),
+            ],
+        )
+        baglanti.commit()
+    baglanti.close()
+
+
 def test_giris_yapmadan_korumali_sayfalara_erisilemez(anon_client):
     assert anon_client.get("/giris").status_code == 200
     kaldirilan = anon_client.get("/sifremi-unuttum")
@@ -44,7 +66,7 @@ def test_varsayilan_admin_girisi_rol_oturumu_ve_cikis(anon_client):
     assert sonrasi.headers["Location"].endswith("/giris")
 
 
-def test_normal_kullanici_genel_sayfalara_girer_admin_sayfalarindan_engellenir(user_client):
+def test_normal_kullanici_genel_sayfalara_girer_admin_engellenir(user_client):
     acik_oturum_yollari = [
         "/",
         "/odalar",
@@ -86,6 +108,7 @@ def test_normal_kullanici_genel_sayfalara_girer_admin_sayfalarindan_engellenir(u
 
 
 def test_admin_paneli_ozet_kartlari_ve_varsayilan_oda_tipleri(admin_client):
+    _test_oda_tiplerini_ekle()
     yanit = admin_client.get("/admin")
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
@@ -98,6 +121,7 @@ def test_admin_paneli_ozet_kartlari_ve_varsayilan_oda_tipleri(admin_client):
 
 
 def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
+    _test_oda_tiplerini_ekle()
     ekle_yanit = admin_client.post(
         "/admin/oda-tipi-ekle",
         data={
@@ -137,6 +161,7 @@ def test_admin_dinamik_oda_tipi_ekleme_dogrulama_ve_silme(admin_client):
 
 
 def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client):
+    _test_oda_tiplerini_ekle()
     admin_client.post(
         "/admin/oda-tipi-ekle",
         data={"ad": "Bahçe Süiti", "aciklama": "Özel bahçeli oda"},
@@ -148,15 +173,30 @@ def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client)
 
     admin_client.post(
         "/oda-ekle",
-        data={"oda_no": "101", "tip": "Lüks Oda", "kapasite": "3", "gecelik_fiyat": "3500"},
+        data={
+            "oda_no": "101",
+            "tip": "Lüks Oda",
+            "kapasite": "3",
+            "gecelik_fiyat": "3500",
+        },
     )
     admin_client.post(
         "/oda-ekle",
-        data={"oda_no": "501", "tip": "Bahçe Süiti", "kapasite": "2", "gecelik_fiyat": "4500"},
+        data={
+            "oda_no": "501",
+            "tip": "Bahçe Süiti",
+            "kapasite": "2",
+            "gecelik_fiyat": "4500",
+        },
     )
     admin_client.post(
         "/oda-ekle",
-        data={"oda_no": "502", "tip": "Bahçe Süiti", "kapasite": "4", "gecelik_fiyat": "5500"},
+        data={
+            "oda_no": "502",
+            "tip": "Bahçe Süiti",
+            "kapasite": "4",
+            "gecelik_fiyat": "5500",
+        },
     )
 
     tek_odali_sil = admin_client.post("/admin/oda-tipi-sil/3", follow_redirects=True)
@@ -171,11 +211,15 @@ def test_kullanimda_olan_oda_tipi_silinemez_ve_gecersiz_id_korunur(admin_client)
     assert "2 odada kullanımda olduğu için silinemez" in cok_html
     assert "<strong>Bahçe Süiti</strong>" in cok_html
 
-    kullanilmayan_sil = admin_client.post("/admin/oda-tipi-sil/5", follow_redirects=True)
+    kullanilmayan_sil = admin_client.post(
+        "/admin/oda-tipi-sil/5", follow_redirects=True
+    )
     assert kullanilmayan_sil.status_code == 200
     assert "<strong>Çatı Katı</strong>" not in kullanilmayan_sil.get_data(as_text=True)
 
-    gecersiz_id_sil = admin_client.post("/admin/oda-tipi-sil/999", follow_redirects=True)
+    gecersiz_id_sil = admin_client.post(
+        "/admin/oda-tipi-sil/999", follow_redirects=True
+    )
     assert gecersiz_id_sil.status_code == 200
     gecersiz_html = gecersiz_id_sil.get_data(as_text=True)
     assert "<strong>Standart Oda</strong>" in gecersiz_html
@@ -243,11 +287,7 @@ def test_kat_gorevlisi_girisi_sadece_kendi_menusune_erisebilir(anon_client):
         assert anon_client.post(yol).status_code == 403
 
 
-def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler_ve_tamamlar(tmp_path):
-    import sqlite3
-    from app import app as flask_app
-    from conftest import _test_uygulamasi_hazirla
-
+def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler(tmp_path):
     test_db = _test_uygulamasi_hazirla(tmp_path, "gorevli_akis.db")
 
     baglanti = sqlite3.connect(test_db)
@@ -267,7 +307,10 @@ def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler_ve_tamamlar(tmp_
     baglanti.close()
 
     istemci = flask_app.test_client()
-    istemci.post("/giris", data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"})
+    istemci.post(
+        "/giris",
+        data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"},
+    )
 
     panel_html = istemci.get("/kat-gorevlisi").get_data(as_text=True)
     assert "<strong>103</strong>" in panel_html
@@ -293,11 +336,7 @@ def test_kat_gorevlisi_paneli_sadece_bakimdaki_odalari_listeler_ve_tamamlar(tmp_
     assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in son_html
 
 
-def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_path):
-    import sqlite3
-    from app import app as flask_app
-    from conftest import _test_uygulamasi_hazirla
-
+def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_bakim_akisi(tmp_path):
     test_db = _test_uygulamasi_hazirla(tmp_path, "resepsiyon_akis.db")
 
     baglanti = sqlite3.connect(test_db)
@@ -336,7 +375,10 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_pa
     assert "Bakım Talebi Var" in talep_yanit.get_data(as_text=True)
 
     gorevli = flask_app.test_client()
-    gorevli.post("/giris", data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"})
+    gorevli.post(
+        "/giris",
+        data={"eposta": "katgorevlisi@otel.com", "sifre": "gorevli123"},
+    )
 
     assert gorevli.post("/oda-bakim-talebi/2").status_code == 403
 
@@ -373,7 +415,9 @@ def test_resepsiyon_dolu_oda_bakim_talebi_ve_cikista_otomatik_bakim_akisi(tmp_pa
         follow_redirects=True,
     )
     assert bakim_bitti.status_code == 200
-    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in bakim_bitti.get_data(as_text=True)
+    assert "Şu anda temizlik veya bakım bekleyen oda bulunmuyor." in (
+        bakim_bitti.get_data(as_text=True)
+    )
 
     baglanti = sqlite3.connect(test_db)
     durum, bakim_talebi = baglanti.execute(
