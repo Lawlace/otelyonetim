@@ -1,8 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, session
+from flask import Blueprint, redirect, render_template, request, session
+
 from db import baglan
 
-
 bp_kullanici = Blueprint("kullanici", __name__)
+
+GECERLI_ROLLER = ("kullanici", "resepsiyon", "kat_gorevlisi", "admin")
 
 
 @bp_kullanici.get("/kullanicilar")
@@ -17,69 +19,76 @@ def kullanici_listesi():
 
 @bp_kullanici.route("/kullanici-ekle", methods=["GET", "POST"])
 def kullanici_ekle():
-    if request.method == "POST":
-        ad_soyad = " ".join(request.form.get("ad_soyad", "").split())
-        eposta = request.form.get("eposta", "").strip().lower()
-        telefon = request.form.get("telefon", "").strip()
-        sifre = request.form.get("sifre", "").strip()
-        rol = request.form.get("rol", "kullanici").strip() or "kullanici"
+    if request.method != "POST":
+        return render_template("kullanici_ekle.html")
 
-        if rol not in ("kullanici", "resepsiyon", "kat_gorevlisi", "admin"):
-            rol = "kullanici"
+    ad_soyad = " ".join(request.form.get("ad_soyad", "").split())
+    eposta = request.form.get("eposta", "").strip().lower()
+    telefon = request.form.get("telefon", "").strip()
+    sifre = request.form.get("sifre", "").strip()
+    rol = request.form.get("rol", "kullanici").strip() or "kullanici"
 
-        if not ad_soyad or not eposta or not telefon or not sifre:
-            return render_template("kullanici_ekle.html", hata="Lütfen tüm alanları doldurun"), 400
+    if rol not in GECERLI_ROLLER:
+        rol = "kullanici"
 
-        baglanti = baglan()
-        mevcut = baglanti.execute(
-            "SELECT id FROM kullanicilar WHERE eposta = ?", (eposta,)
-        ).fetchone()
-
-        if mevcut:
-            baglanti.close()
-            return render_template("kullanici_ekle.html", hata="Bu e-posta adresi zaten kayıtlı"), 400
-
-        baglanti.execute(
-            "INSERT INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol) VALUES (?, ?, ?, ?, ?)",
-            (ad_soyad, eposta, telefon, sifre, rol),
+    if not all((ad_soyad, eposta, telefon, sifre)):
+        return (
+            render_template("kullanici_ekle.html", hata="Lütfen tüm alanları doldurun"),
+            400,
         )
-        baglanti.commit()
+
+    baglanti = baglan()
+    mevcut = baglanti.execute("SELECT id FROM kullanicilar WHERE eposta = ?", (eposta,)).fetchone()
+
+    if mevcut:
         baglanti.close()
+        return (
+            render_template(
+                "kullanici_ekle.html",
+                hata="Bu e-posta adresi zaten kayıtlı",
+            ),
+            400,
+        )
 
-        return redirect("/kullanicilar")
+    baglanti.execute(
+        "INSERT INTO kullanicilar (ad_soyad, eposta, telefon, sifre, rol) VALUES (?, ?, ?, ?, ?)",
+        (ad_soyad, eposta, telefon, sifre, rol),
+    )
+    baglanti.commit()
+    baglanti.close()
 
-    return render_template("kullanici_ekle.html")
+    return redirect("/kullanicilar")
 
 
 @bp_kullanici.route("/giris", methods=["GET", "POST"])
 def kullanici_giris():
-    if request.method == "POST":
-        eposta = request.form.get("eposta", "").strip().lower()
-        sifre = request.form.get("sifre", "").strip()
+    if request.method != "POST":
+        return render_template("giris.html")
 
-        if not eposta or not sifre:
-            return render_template("giris.html", hata="Lütfen e-posta ve şifre girin."), 400
+    eposta = request.form.get("eposta", "").strip().lower()
+    sifre = request.form.get("sifre", "").strip()
 
-        baglanti = baglan()
-        kullanici = baglanti.execute(
-            "SELECT * FROM kullanicilar WHERE eposta = ? AND sifre = ?",
-            (eposta, sifre),
-        ).fetchone()
-        baglanti.close()
+    if not eposta or not sifre:
+        return render_template("giris.html", hata="Lütfen e-posta ve şifre girin."), 400
 
-        if kullanici is None:
-            return render_template("giris.html", hata="E-posta veya şifre hatalı."), 401
+    baglanti = baglan()
+    kullanici = baglanti.execute(
+        "SELECT * FROM kullanicilar WHERE eposta = ? AND sifre = ?",
+        (eposta, sifre),
+    ).fetchone()
+    baglanti.close()
 
-        session["kullanici_id"] = kullanici["id"]
-        session["kullanici_ad"] = kullanici["ad_soyad"]
-        session["rol"] = kullanici["rol"]
-        if kullanici["rol"] == "admin":
-            return redirect("/admin")
-        if kullanici["rol"] == "kat_gorevlisi":
-            return redirect("/kat-gorevlisi")
-        return redirect("/")
+    if kullanici is None:
+        return render_template("giris.html", hata="E-posta veya şifre hatalı."), 401
 
-    return render_template("giris.html")
+    session["kullanici_id"] = kullanici["id"]
+    session["kullanici_ad"] = kullanici["ad_soyad"]
+    session["rol"] = kullanici["rol"]
+    if kullanici["rol"] == "admin":
+        return redirect("/admin")
+    if kullanici["rol"] == "kat_gorevlisi":
+        return redirect("/kat-gorevlisi")
+    return redirect("/")
 
 
 @bp_kullanici.get("/cikis")

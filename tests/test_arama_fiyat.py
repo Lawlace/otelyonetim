@@ -74,22 +74,16 @@ def test_konaklama_hesapla_gecersiz_girdiler_hata_firlatir(giris, cikis, gecelik
 
 
 def test_cikis_tarihi_giris_tarihinden_kucuk_esit_hatasi(client):
-    yanit = client.get(
-        f"/musait-odalar?giris_tarihi={_gun(5)}&cikis_tarihi={_gun(3)}&kisi_sayisi=2"
-    )
+    yanit = client.get(f"/musait-odalar?giris_tarihi={_gun(5)}&cikis_tarihi={_gun(3)}&kisi_sayisi=2")
     assert yanit.status_code == 400
     html = yanit.get_data(as_text=True)
     assert "Çıkış tarihi giriş tarihinden sonra olmalıdır" in html
 
 
 def test_gecmis_tarihte_musait_oda_sorgusu_reddedilir(client):
-    yanit = client.get(
-        f"/musait-odalar?giris_tarihi={_gun(-2)}&cikis_tarihi={_gun(2)}&kisi_sayisi=2"
-    )
+    yanit = client.get(f"/musait-odalar?giris_tarihi={_gun(-2)}&cikis_tarihi={_gun(2)}&kisi_sayisi=2")
     assert yanit.status_code == 400
-    assert "Geçmiş bir tarih için müsaitlik sorgulanamaz" in yanit.get_data(
-        as_text=True
-    )
+    assert "Geçmiş bir tarih için müsaitlik sorgulanamaz" in yanit.get_data(as_text=True)
 
 
 def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
@@ -150,9 +144,7 @@ def test_musait_odalar_sayfasi_dolu_ve_bakimdaki_odalari_gizler(client):
         },
     )
 
-    yanit = client.get(
-        f"/musait-odalar?giris_tarihi={giris}&cikis_tarihi={cikis}&kisi_sayisi=2"
-    )
+    yanit = client.get(f"/musait-odalar?giris_tarihi={giris}&cikis_tarihi={cikis}&kisi_sayisi=2")
     assert yanit.status_code == 200
     html = yanit.get_data(as_text=True)
 
@@ -211,9 +203,7 @@ def test_tarihli_arama_bugunku_dolu_durumuna_degil_cakismaya_bakar(client):
         )
 
     def ara(giris, cikis):
-        return client.get(
-            f"/musait-odalar?giris_tarihi={giris}&cikis_tarihi={cikis}&kisi_sayisi=1"
-        ).get_data(as_text=True)
+        return client.get(f"/musait-odalar?giris_tarihi={giris}&cikis_tarihi={cikis}&kisi_sayisi=1").get_data(as_text=True)
 
     bos_aralik = ara(_gun(10), _gun(12))
     assert "<td>301</td>" in bos_aralik

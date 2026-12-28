@@ -1,0 +1,23 @@
+output-format = "concise"
+line-length = 130
+
+[lint]
+select = ["E", "W", "F", "B", "N", "SIM", "C90", "I"]
+
+[lint.isort]
+known-first-party = [
+    "app",
+    "conftest",
+    "db",
+    "routes_admin",
+    "routes_arama_fiyat",
+    "routes_kullanici",
+    "routes_oda",
+    "routes_rezervasyon",
+]
+
+[lint.per-file-ignores]
+"tests/conftest.py" = ["E402"]
+
+[lint.mccabe]
+max-complexity = 18

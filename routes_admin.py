@@ -1,32 +1,22 @@
-from flask import Blueprint, render_template, request, redirect
-from db import baglan
+from flask import Blueprint, redirect, render_template, request
 
+from db import baglan
 
 bp_admin = Blueprint("admin", __name__)
 
 
 def _admin_verileri_getir(baglanti):
     toplam_oda = baglanti.execute("SELECT COUNT(*) FROM odalar").fetchone()[0]
-    musait_oda = baglanti.execute(
-        "SELECT COUNT(*) FROM odalar WHERE durum = 'Müsait'"
-    ).fetchone()[0]
-    dolu_oda = baglanti.execute(
-        "SELECT COUNT(*) FROM odalar WHERE durum = 'Dolu'"
-    ).fetchone()[0]
-    bakimdaki_oda = baglanti.execute(
-        "SELECT COUNT(*) FROM odalar WHERE durum = 'Bakımda'"
-    ).fetchone()[0]
-    aktif_rezervasyon = baglanti.execute(
-        "SELECT COUNT(*) FROM rezervasyonlar WHERE durum != 'İptal Edildi'"
-    ).fetchone()[0]
+    musait_oda = baglanti.execute("SELECT COUNT(*) FROM odalar WHERE durum = 'Müsait'").fetchone()[0]
+    dolu_oda = baglanti.execute("SELECT COUNT(*) FROM odalar WHERE durum = 'Dolu'").fetchone()[0]
+    bakimdaki_oda = baglanti.execute("SELECT COUNT(*) FROM odalar WHERE durum = 'Bakımda'").fetchone()[0]
+    aktif_rezervasyon = baglanti.execute("SELECT COUNT(*) FROM rezervasyonlar WHERE durum != 'İptal Edildi'").fetchone()[0]
     toplam_gelir_ham = baglanti.execute(
         "SELECT COALESCE(SUM(toplam_fiyat), 0) FROM rezervasyonlar WHERE durum != 'İptal Edildi'"
     ).fetchone()[0]
     toplam_gelir = round(float(toplam_gelir_ham), 2)
 
-    oda_tipleri_db = baglanti.execute(
-        "SELECT * FROM oda_tipleri ORDER BY id ASC"
-    ).fetchall()
+    oda_tipleri_db = baglanti.execute("SELECT * FROM oda_tipleri ORDER BY id ASC").fetchall()
     oda_tipleri = [dict(satir) for satir in oda_tipleri_db]
 
     ozet = {
@@ -38,6 +28,20 @@ def _admin_verileri_getir(baglanti):
         "toplam_gelir": toplam_gelir,
     }
     return ozet, oda_tipleri
+
+
+def _admin_hata_yaniti(baglanti, hata_mesaji):
+    ozet, oda_tipleri = _admin_verileri_getir(baglanti)
+    baglanti.close()
+    return (
+        render_template(
+            "admin.html",
+            ozet=ozet,
+            oda_tipleri=oda_tipleri,
+            hata=hata_mesaji,
+        ),
+        400,
+    )
 
 
 @bp_admin.get("/admin")
@@ -57,45 +61,15 @@ def oda_tipi_ekle():
     baglanti = baglan()
 
     if not ad:
-        ozet, oda_tipleri = _admin_verileri_getir(baglanti)
-        baglanti.close()
-        return (
-            render_template(
-                "admin.html",
-                ozet=ozet,
-                oda_tipleri=oda_tipleri,
-                hata="Oda tipi adı boş bırakılamaz.",
-            ),
-            400,
-        )
+        return _admin_hata_yaniti(baglanti, "Oda tipi adı boş bırakılamaz.")
 
     try:
         varsayilan_kapasite = int(kapasite_str)
     except ValueError:
-        ozet, oda_tipleri = _admin_verileri_getir(baglanti)
-        baglanti.close()
-        return (
-            render_template(
-                "admin.html",
-                ozet=ozet,
-                oda_tipleri=oda_tipleri,
-                hata="Varsayılan kapasite sayısal bir değer olmalıdır.",
-            ),
-            400,
-        )
+        return _admin_hata_yaniti(baglanti, "Varsayılan kapasite sayısal bir değer olmalıdır.")
 
     if varsayilan_kapasite <= 0:
-        ozet, oda_tipleri = _admin_verileri_getir(baglanti)
-        baglanti.close()
-        return (
-            render_template(
-                "admin.html",
-                ozet=ozet,
-                oda_tipleri=oda_tipleri,
-                hata="Varsayılan kapasite en az 1 olmalıdır.",
-            ),
-            400,
-        )
+        return _admin_hata_yaniti(baglanti, "Varsayılan kapasite en az 1 olmalıdır.")
 
     mevcut = baglanti.execute(
         "SELECT id FROM oda_tipleri WHERE LOWER(ad) = LOWER(?)",
@@ -103,17 +77,7 @@ def oda_tipi_ekle():
     ).fetchone()
 
     if mevcut is not None:
-        ozet, oda_tipleri = _admin_verileri_getir(baglanti)
-        baglanti.close()
-        return (
-            render_template(
-                "admin.html",
-                ozet=ozet,
-                oda_tipleri=oda_tipleri,
-                hata="Bu oda tipi zaten kayıtlı.",
-            ),
-            400,
-        )
+        return _admin_hata_yaniti(baglanti, "Bu oda tipi zaten kayıtlı.")
 
     baglanti.execute(
         "INSERT INTO oda_tipleri (ad, varsayilan_kapasite, aciklama) VALUES (?, ?, ?)",
@@ -147,17 +111,8 @@ def oda_tipi_sil(tip_id):
     ).fetchone()[0]
 
     if kullanan_oda_sayisi > 0:
-        ozet, oda_tipleri = _admin_verileri_getir(baglanti)
-        baglanti.close()
-        return (
-            render_template(
-                "admin.html",
-                ozet=ozet,
-                oda_tipleri=oda_tipleri,
-                hata=f'"{tip_kaydi["ad"]}" oda tipi {kullanan_oda_sayisi} odada kullanımda olduğu için silinemez.',
-            ),
-            400,
-        )
+        uyari = f'"{tip_kaydi["ad"]}" oda tipi {kullanan_oda_sayisi} odada kullanımda olduğu için silinemez.'
+        return _admin_hata_yaniti(baglanti, uyari)
 
     baglanti.execute("DELETE FROM oda_tipleri WHERE id = ?", (tip_id,))
     baglanti.commit()

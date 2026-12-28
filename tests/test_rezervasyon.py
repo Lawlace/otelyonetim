@@ -1,5 +1,6 @@
 import sqlite3
 from datetime import date, timedelta
+
 from app import app as flask_app
 
 
@@ -89,9 +90,7 @@ def test_kapasite_asimi_veya_bakimdaki_oda_reddedilir(client):
     assert kapasite_asimi.status_code == 400
     assert "kapasitesini" in kapasite_asimi.get_data(as_text=True)
 
-    bakim_veri = _gecerli_rezervasyon_verisi(
-        oda_id="2", giris=_gun(20), cikis=_gun(22)
-    )
+    bakim_veri = _gecerli_rezervasyon_verisi(oda_id="2", giris=_gun(20), cikis=_gun(22))
     bakimda = client.post("/rezervasyon-ekle", data=bakim_veri)
     assert bakimda.status_code == 400
     assert "Bakımda olan odaya" in bakimda.get_data(as_text=True)
@@ -188,9 +187,7 @@ def test_iptal_edilen_rezervasyona_giris_ve_dolu_oda_engellenir(client):
     client.post("/rezervasyon-iptal/1")
     iptal_sonrasi_giris = client.post("/rezervasyon-giris/1")
     assert iptal_sonrasi_giris.status_code == 400
-    assert "İptal edilmiş rezervasyona giriş yapılamaz" in iptal_sonrasi_giris.get_data(
-        as_text=True
-    )
+    assert "İptal edilmiş rezervasyona giriş yapılamaz" in iptal_sonrasi_giris.get_data(as_text=True)
 
     olmayan_giris = client.post("/rezervasyon-giris/999")
     assert olmayan_giris.status_code == 404

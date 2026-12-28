@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import sys
+
 import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -22,8 +23,20 @@ def _test_uygulamasi_hazirla(tmp_path, db_adi="test_otel.db"):
         """,
         [
             ("Sistem Yöneticisi", "admin@otel.com", "05000000000", "admin123", "admin"),
-            ("Kat Görevlisi", "katgorevlisi@otel.com", "05001112233", "gorevli123", "kat_gorevlisi"),
-            ("Resepsiyon Görevlisi", "resepsiyon@otel.com", "05002223344", "resepsiyon123", "resepsiyon"),
+            (
+                "Kat Görevlisi",
+                "katgorevlisi@otel.com",
+                "05001112233",
+                "gorevli123",
+                "kat_gorevlisi",
+            ),
+            (
+                "Resepsiyon Görevlisi",
+                "resepsiyon@otel.com",
+                "05002223344",
+                "resepsiyon123",
+                "resepsiyon",
+            ),
         ],
     )
     baglanti.commit()
