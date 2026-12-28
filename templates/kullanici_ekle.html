@@ -9,24 +9,24 @@
 
 <form method="POST" action="/kullanici-ekle">
     <p>
-        <label>Ad Soyad:</label><br>
-        <input type="text" name="ad_soyad" required>
+        <label for="kullanici_ad_soyad">Ad Soyad:</label><br>
+        <input type="text" id="kullanici_ad_soyad" name="ad_soyad" required>
     </p>
     <p>
-        <label>E-posta:</label><br>
-        <input type="email" name="eposta" required>
+        <label for="kullanici_eposta">E-posta:</label><br>
+        <input type="email" id="kullanici_eposta" name="eposta" required>
     </p>
     <p>
-        <label>Telefon:</label><br>
-        <input type="text" name="telefon" required>
+        <label for="kullanici_telefon">Telefon:</label><br>
+        <input type="text" id="kullanici_telefon" name="telefon" required>
     </p>
     <p>
-        <label>Şifre:</label><br>
-        <input type="password" name="sifre" required>
+        <label for="kullanici_sifre">Şifre:</label><br>
+        <input type="password" id="kullanici_sifre" name="sifre" required>
     </p>
     <p>
-        <label>Yetki Rolü:</label><br>
-        <select name="rol">
+        <label for="kullanici_rol">Yetki Rolü:</label><br>
+        <select id="kullanici_rol" name="rol">
             <option value="kullanici">Normal Kullanıcı</option>
             <option value="resepsiyon">Resepsiyon Görevlisi</option>
             <option value="kat_gorevlisi">Kat Görevlisi (Temizlik / Bakım)</option>

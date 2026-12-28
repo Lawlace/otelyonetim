@@ -112,9 +112,9 @@ body {
 
 .nav-grup {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 .nav-sag-grup {
@@ -125,11 +125,12 @@ body {
     position: relative;
     color: var(--altin-krem);
     text-decoration: none;
-    padding: 7px 11px;
+    padding: 7px 9px;
     font-size: 0.78rem;
     font-weight: 500;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
     border-bottom: 2px solid transparent;
     transition: color 0.25s ease, transform 0.2s ease, background-color 0.25s ease;
 }
@@ -228,6 +229,7 @@ body {
     font-weight: 600;
     letter-spacing: 0.05em;
     margin-right: 4px;
+    white-space: nowrap;
 }
 
 .nav-giris {
@@ -365,6 +367,32 @@ button, input[type="submit"], .buton {
 button:hover, input[type="submit"]:hover, .buton:hover {
     background-color: var(--altin-acik);
     color: var(--altin-en-koyu);
+}
+
+a:focus-visible,
+button:focus-visible,
+input[type="submit"]:focus-visible,
+.buton:focus-visible,
+.hizli-kart:focus-visible,
+.tema-buton:focus-visible {
+    outline: 2px solid var(--altin-acik);
+    outline-offset: 2px;
+}
+
+td form[style*="inline"] {
+    display: inline-block !important;
+    margin: 3px 6px 3px 0 !important;
+    vertical-align: middle;
+}
+
+td > a {
+    display: inline-block;
+    margin: 3px 8px 3px 0;
+    vertical-align: middle;
+}
+
+p > .buton {
+    margin: 4px 6px 4px 0;
 }
 
 .buton-altin {
@@ -731,9 +759,12 @@ button:hover, input[type="submit"]:hover, .buton:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
     background: transparent !important;
     color: var(--altin-krem);
-    padding: 4px;
+    padding: 8px;
+    border-radius: 4px;
     border: none !important;
     box-shadow: none !important;
     cursor: pointer;
@@ -801,6 +832,11 @@ html[data-tema="aydinlik"] .tema-ikon-ay {
     .ust-menu {
         grid-template-columns: 1fr;
         justify-items: center;
+    }
+
+    .nav-grup {
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .nav-sag-grup {
@@ -1061,4 +1097,37 @@ html[data-tema="aydinlik"] .tema-buton {
 
 html[data-tema="aydinlik"] .tema-buton:hover {
     color: #825E00;
+}
+
+html[data-tema="aydinlik"] a:focus-visible,
+html[data-tema="aydinlik"] button:focus-visible,
+html[data-tema="aydinlik"] input[type="submit"]:focus-visible,
+html[data-tema="aydinlik"] .buton:focus-visible,
+html[data-tema="aydinlik"] .hizli-kart:focus-visible,
+html[data-tema="aydinlik"] .tema-buton:focus-visible {
+    outline-color: #825E00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .icerik,
+    .icerik.sayfa-cikis {
+        animation: none !important;
+        filter: none !important;
+    }
+
+    .hizli-kart:hover,
+    .oda-kart:hover,
+    .tema-buton:hover,
+    .tr-tarih-ikon:hover {
+        transform: none !important;
+    }
 }

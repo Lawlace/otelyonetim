@@ -9,16 +9,16 @@
 
 <form method="GET" action="/musait-odalar">
     <p>
-        <label>Giriş Tarihi:</label><br>
-        <input type="date" name="giris_tarihi" value="{{ filtre.giris_tarihi }}">
+        <label for="arama_giris_tarihi">Giriş Tarihi:</label><br>
+        <input type="date" id="arama_giris_tarihi" name="giris_tarihi" value="{{ filtre.giris_tarihi }}">
     </p>
     <p>
-        <label>Çıkış Tarihi:</label><br>
-        <input type="date" name="cikis_tarihi" value="{{ filtre.cikis_tarihi }}">
+        <label for="arama_cikis_tarihi">Çıkış Tarihi:</label><br>
+        <input type="date" id="arama_cikis_tarihi" name="cikis_tarihi" value="{{ filtre.cikis_tarihi }}">
     </p>
     <p>
-        <label>Kişi Sayısı:</label><br>
-        <input type="number" name="kisi_sayisi" min="1" value="{{ filtre.kisi_sayisi }}">
+        <label for="arama_kisi_sayisi">Kişi Sayısı:</label><br>
+        <input type="number" id="arama_kisi_sayisi" name="kisi_sayisi" min="1" value="{{ filtre.kisi_sayisi }}">
     </p>
     <button type="submit">Müsait Odaları Sorgula</button>
 </form>
